@@ -79,6 +79,25 @@ class SimpleJobPageResponse(FakeResponse):
     """
 
 
+class LeverApiResponse:
+    status_code = 200
+    headers = {"content-type": "application/json"}
+    content = b"{}"
+
+    def json(self):
+        return {
+            "text": "Software Engineer",
+            "categories": {"location": "London, UK"},
+            "descriptionPlain": "Build data products.",
+        }
+
+
+class LeverApiClient(FakeHttpClient):
+    def get(self, url):  # noqa: ANN001
+        assert url == "https://api.lever.co/v0/postings/intropic/4649bd22-9d7b-4927-a367-d1a47985dc67"
+        return LeverApiResponse()
+
+
 def test_job_import_extracts_public_json_ld(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(job_import, "_public_host", lambda hostname: True)
     monkeypatch.setattr(job_import.httpx, "Client", FakeHttpClient)
@@ -114,6 +133,20 @@ def test_job_import_uses_public_page_metadata_without_json_ld(monkeypatch: pytes
 
 def test_job_import_infers_ats_company_from_path(monkeypatch: pytest.MonkeyPatch) -> None:
     assert job_import._company_from_url("https://boards.greenhouse.io/example-labs/jobs/123") == "Example Labs"
+
+
+def test_job_import_uses_lever_public_api(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(job_import, "_public_host", lambda hostname: True)
+    monkeypatch.setattr(job_import.httpx, "Client", LeverApiClient)
+
+    imported = job_import.import_job_from_url(
+        "https://jobs.lever.co/intropic/4649bd22-9d7b-4927-a367-d1a47985dc67"
+    )
+
+    assert imported.title == "Software Engineer"
+    assert imported.company_name == "Intropic"
+    assert imported.location == "London, UK"
+    assert imported.description == "Build data products."
 
 
 def test_recommendation_service_parses_structured_response(monkeypatch: pytest.MonkeyPatch) -> None:

@@ -189,6 +189,75 @@ def _company_name(value: object) -> str:
     return re.sub(r"\s+(careers?|jobs?|talent|hiring)$", "", company, flags=re.IGNORECASE).strip()
 
 
+def _humanize_slug(value: str) -> str:
+    return _company_name(value.replace("-", " ").replace("_", " ")).title()
+
+
+def _import_job_from_ats_api(job_url: str) -> ImportedJob | None:
+    """Use the public JSON feed when a hosted ATS page blocks server-side HTML reads."""
+    parsed_url = urlparse(job_url)
+    hostname = (parsed_url.hostname or "").lower()
+    path_parts = [part for part in parsed_url.path.split("/") if part]
+    api_url: str | None = None
+    company_name: str | None = None
+    platform: str | None = None
+
+    if hostname == "jobs.lever.co" and len(path_parts) >= 2:
+        site, posting_id = path_parts[0], path_parts[1]
+        api_url = f"https://api.lever.co/v0/postings/{site}/{posting_id}"
+        company_name = _humanize_slug(site)
+        platform = "Lever"
+    elif hostname in {"boards.greenhouse.io", "job-boards.greenhouse.io"} and len(path_parts) >= 3:
+        board_token, marker, job_id = path_parts[0], path_parts[1].lower(), path_parts[2]
+        if marker == "jobs" and job_id.isdigit():
+            api_url = f"https://boards-api.greenhouse.io/v1/boards/{board_token}/jobs/{job_id}?content=true"
+            company_name = _humanize_slug(board_token)
+            platform = "Greenhouse"
+
+    if not api_url or not company_name or not platform:
+        return None
+
+    try:
+        with httpx.Client(
+            timeout=REQUEST_TIMEOUT_SECONDS,
+            trust_env=False,
+            headers={
+                "Accept": "application/json",
+                "User-Agent": "CareerConnect/1.0 (public job metadata importer)",
+            },
+        ) as client:
+            response = client.get(api_url)
+        if response.status_code >= 400 or len(response.content) > MAX_RESPONSE_BYTES:
+            return None
+        payload = response.json()
+    except (httpx.HTTPError, TypeError, ValueError, json.JSONDecodeError):
+        return None
+
+    if not isinstance(payload, dict):
+        return None
+    if platform == "Lever":
+        categories = payload.get("categories") if isinstance(payload.get("categories"), dict) else {}
+        title = _clean_text(payload.get("text"))
+        location = _clean_text(categories.get("location")) or None
+        description = _clean_text(payload.get("descriptionPlain") or payload.get("description")) or None
+    else:
+        location_value = payload.get("location")
+        location = _clean_text(location_value.get("name")) if isinstance(location_value, dict) else _clean_text(location_value)
+        title = _clean_text(payload.get("title"))
+        description = _clean_text(payload.get("content")) or None
+
+    if not title or not company_name:
+        return None
+    return ImportedJob(
+        title=title[:250],
+        company_name=company_name[:250],
+        location=location[:250] if location else None,
+        description=description[:20000] if description else None,
+        source_platform=platform,
+        job_url=job_url,
+    )
+
+
 def _location_name(value: object) -> str | None:
     locations = value if isinstance(value, list) else [value]
     names: list[str] = []
@@ -225,6 +294,9 @@ def _source_platform(hostname: str) -> str:
 
 def import_job_from_url(job_url: str) -> ImportedJob:
     current_url = validate_public_url(job_url)
+    ats_imported = _import_job_from_ats_api(current_url)
+    if ats_imported:
+        return ats_imported
     response: httpx.Response | None = None
     with httpx.Client(
         timeout=REQUEST_TIMEOUT_SECONDS,
