@@ -47,7 +47,7 @@ export default function ApplicationsPage({ onNavigate }: ApplicationsPageProps) 
     }
   }
 
-  const saveImportedJob = async () => {
+  const saveImportedJob = async (findRecommendations = false) => {
     if (!token || !preview) return
     setIsSaving(true)
     try {
@@ -62,7 +62,7 @@ export default function ApplicationsPage({ onNavigate }: ApplicationsPageProps) 
       setPreview(null)
       setJobUrl('')
       await loadOpportunities()
-      onNavigate(`/recommendations/${created.id}`)
+      if (findRecommendations) onNavigate(`/recommendations/${created.id}`)
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Unable to save the imported job.')
     } finally {
@@ -83,8 +83,8 @@ export default function ApplicationsPage({ onNavigate }: ApplicationsPageProps) 
         <div className="page-heading">
           <div>
             <p className="eyebrow">Start here</p>
-            <h1>Bring in a job. Get a focused people list.</h1>
-            <p className="muted">Paste one public job posting URL. CareerConnect reads only public job metadata, shows you what it found, and waits for your approval before saving it.</p>
+            <h1>Bring in a job. Track your next step.</h1>
+            <p className="muted">Paste one public job posting URL. CareerConnect reads only public job metadata, shows you what it found, and waits for your approval before saving it. AI recommendations are optional.</p>
           </div>
         </div>
         {error && <p className="error-message" role="alert">{error}</p>}
@@ -94,7 +94,7 @@ export default function ApplicationsPage({ onNavigate }: ApplicationsPageProps) 
           <p className="privacy-note"><strong>Safety first:</strong> Use a public posting URL only. CareerConnect does not use your cookies, log in to job sites, or import private messages and resumes.</p>
           <button className="primary-button" disabled={isImporting}>{isImporting ? 'Reading public job details…' : 'Preview job'}</button>
         </form>
-        {preview && <section className="panel import-preview-card"><div className="section-heading"><div><p className="eyebrow">Review before saving</p><h2>{preview.title}</h2><p className="muted">{preview.company_name}{preview.location ? ` · ${preview.location}` : ''} · {preview.source_platform}</p></div><button className="text-button" onClick={() => setPreview(null)}>Discard</button></div><p className="preview-description">{preview.description || 'No public description was available.'}</p><div className="card-actions"><button className="primary-button" onClick={() => void saveImportedJob()} disabled={isSaving}>{isSaving ? 'Saving job…' : 'Save and find recommendations'}</button><a className="text-button" href={preview.job_url} target="_blank" rel="noreferrer">Open original posting ↗</a></div></section>}
+        {preview && <section className="panel import-preview-card"><div className="section-heading"><div><p className="eyebrow">Review before saving</p><h2>{preview.title}</h2><p className="muted">{preview.company_name}{preview.location ? ` · ${preview.location}` : ''} · {preview.source_platform}</p></div><button type="button" className="text-button" onClick={() => setPreview(null)}>Discard</button></div><p className="preview-description">{preview.description || 'No public description was available.'}</p><div className="card-actions"><button type="button" className="primary-button" onClick={() => void saveImportedJob(false)} disabled={isSaving}>{isSaving ? 'Saving job…' : 'Save job'}</button><button type="button" className="secondary-button" onClick={() => void saveImportedJob(true)} disabled={isSaving}>Save and find recommendations</button><a className="text-button" href={preview.job_url} target="_blank" rel="noreferrer">Open original posting ↗</a></div></section>}
         <section>
           <div className="section-heading"><div><p className="eyebrow">Your workspace</p><h2>Saved jobs</h2></div><span className="count-badge">{opportunities.length}</span></div>
           {isLoading ? <p className="muted">Loading jobs…</p> : opportunities.length === 0 ? <div className="empty-state panel"><h3>No jobs yet</h3><p className="muted">Import one public posting above to start.</p></div> : <div className="opportunity-list">{opportunities.map((opportunity) => <article className="opportunity-card" key={opportunity.id}><span className="card-status">{opportunity.status.replaceAll('_', ' ')}</span><strong>{opportunity.title}</strong><span>{opportunity.company_name}{opportunity.location ? ` · ${opportunity.location}` : ''}</span><small>{opportunity.source_platform || 'Source not added'}</small><div className="card-actions"><button className="secondary-button" onClick={() => onNavigate(`/recommendations/${opportunity.id}`)}>Find recommendations</button>{opportunity.job_url && <a className="text-button" href={opportunity.job_url} target="_blank" rel="noreferrer">Open posting ↗</a>}</div></article>)}</div>}
