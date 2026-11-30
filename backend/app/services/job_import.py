@@ -21,9 +21,11 @@ class _MetadataParser(HTMLParser):
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
         self.title_parts: list[str] = []
+        self.heading_parts: list[str] = []
         self.meta: dict[str, str] = {}
         self.json_ld: list[object] = []
         self._in_title = False
+        self._heading_tag: str | None = None
         self._in_json_ld = False
         self._json_ld_parts: list[str] = []
 
@@ -31,6 +33,8 @@ class _MetadataParser(HTMLParser):
         attributes = {key.lower(): value or "" for key, value in attrs}
         if tag.lower() == "title":
             self._in_title = True
+        if tag.lower() == "h1" and self._heading_tag is None:
+            self._heading_tag = "h1"
         if tag.lower() == "meta":
             key = attributes.get("property") or attributes.get("name")
             content = attributes.get("content")
@@ -43,6 +47,8 @@ class _MetadataParser(HTMLParser):
     def handle_endtag(self, tag: str) -> None:
         if tag.lower() == "title":
             self._in_title = False
+        if tag.lower() == self._heading_tag:
+            self._heading_tag = None
         if tag.lower() == "script" and self._in_json_ld:
             self._in_json_ld = False
             raw = "".join(self._json_ld_parts).strip()
@@ -56,6 +62,8 @@ class _MetadataParser(HTMLParser):
     def handle_data(self, data: str) -> None:
         if self._in_title:
             self.title_parts.append(data)
+        if self._heading_tag == "h1":
+            self.heading_parts.append(data)
         if self._in_json_ld:
             self._json_ld_parts.append(data)
 
@@ -125,6 +133,62 @@ def _organization_name(value: object) -> str:
     return _clean_text(value)
 
 
+def _company_from_url(job_url: str) -> str | None:
+    parsed = urlparse(job_url)
+    hostname = (parsed.hostname or "").lower().removeprefix("www.")
+    path_parts = [part for part in parsed.path.split("/") if part]
+
+    path_hosts = (
+        "boards.greenhouse.io",
+        "jobs.lever.co",
+        "jobs.ashbyhq.com",
+        "apply.workable.com",
+        "jobs.smartrecruiters.com",
+    )
+    if hostname in path_hosts and path_parts:
+        return _clean_text(path_parts[0].replace("-", " ").replace("_", " ")).title()
+
+    ats_suffixes = (".greenhouse.io", ".lever.co", ".ashbyhq.com", ".myworkdayjobs.com")
+    if hostname.endswith(ats_suffixes):
+        label = hostname.split(".")[0]
+        if label not in {"jobs", "boards", "apply", "careers"}:
+            return _clean_text(label.replace("-", " ").replace("_", " ")).title()
+
+    ignored_labels = {
+        "www",
+        "careers",
+        "career",
+        "jobs",
+        "job",
+        "apply",
+        "boards",
+        "work",
+        "talent",
+        "corporate",
+        "myworkdayjobs",
+        "greenhouse",
+        "lever",
+        "ashbyhq",
+        "com",
+        "co",
+        "org",
+        "net",
+        "io",
+        "ai",
+        "us",
+        "uk",
+    }
+    for label in hostname.split("."):
+        if label and label not in ignored_labels and not label.isdigit():
+            return _clean_text(label.replace("-", " ").replace("_", " ")).title()
+    return None
+
+
+def _company_name(value: object) -> str:
+    company = _clean_text(value)
+    return re.sub(r"\s+(careers?|jobs?|talent|hiring)$", "", company, flags=re.IGNORECASE).strip()
+
+
 def _location_name(value: object) -> str | None:
     locations = value if isinstance(value, list) else [value]
     names: list[str] = []
@@ -191,8 +255,19 @@ def import_job_from_url(job_url: str) -> ImportedJob:
     parser = _MetadataParser()
     parser.feed(response.text[:MAX_RESPONSE_BYTES])
     job = _job_posting(parser)
-    title = _clean_text(job.get("title")) or parser.meta.get("og:title", "") or _clean_text("".join(parser.title_parts))
-    company = _organization_name(job.get("hiringOrganization")) or parser.meta.get("author", "")
+    title = (
+        _clean_text(job.get("title"))
+        or _clean_text("".join(parser.heading_parts))
+        or parser.meta.get("og:title", "")
+        or _clean_text("".join(parser.title_parts))
+    )
+    company = _company_name(
+        _organization_name(job.get("hiringOrganization"))
+        or parser.meta.get("og:site_name", "")
+        or parser.meta.get("application-name", "")
+        or parser.meta.get("author", "")
+        or _company_from_url(current_url)
+    )
     description = _clean_text(job.get("description")) or parser.meta.get("og:description") or parser.meta.get("description")
     location = _location_name(job.get("jobLocation"))
     if not title or not company:

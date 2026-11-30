@@ -70,6 +70,15 @@ class FakeHttpClient:
         return FakeResponse()
 
 
+class SimpleJobPageResponse(FakeResponse):
+    text = """
+    <html><head>
+      <meta property="og:site_name" content="Example Careers">
+      <meta property="og:description" content="Build APIs for customers.">
+    </head><body><h1>Backend Engineer</h1></body></html>
+    """
+
+
 def test_job_import_extracts_public_json_ld(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(job_import, "_public_host", lambda hostname: True)
     monkeypatch.setattr(job_import.httpx, "Client", FakeHttpClient)
@@ -85,6 +94,26 @@ def test_job_import_extracts_public_json_ld(monkeypatch: pytest.MonkeyPatch) -> 
 def test_job_import_rejects_local_urls() -> None:
     with pytest.raises(ValueError, match="Private or local"):
         job_import.validate_public_url("http://127.0.0.1/job")
+
+
+def test_job_import_uses_public_page_metadata_without_json_ld(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(job_import, "_public_host", lambda hostname: True)
+
+    class SimpleJobClient(FakeHttpClient):
+        def get(self, url):  # noqa: ANN001
+            return SimpleJobPageResponse()
+
+    monkeypatch.setattr(job_import.httpx, "Client", SimpleJobClient)
+
+    imported = job_import.import_job_from_url("https://careers.example.com/backend-engineer")
+
+    assert imported.title == "Backend Engineer"
+    assert imported.company_name == "Example"
+    assert imported.description == "Build APIs for customers."
+
+
+def test_job_import_infers_ats_company_from_path(monkeypatch: pytest.MonkeyPatch) -> None:
+    assert job_import._company_from_url("https://boards.greenhouse.io/example-labs/jobs/123") == "Example Labs"
 
 
 def test_recommendation_service_parses_structured_response(monkeypatch: pytest.MonkeyPatch) -> None:
