@@ -110,6 +110,11 @@ def generate_json(
         if response.status_code == 404:
             raise RuntimeError(f"No configured Gemini model is available: {selected_model}")
         if response.status_code == 429:
+            if use_google_search:
+                raise RuntimeError(
+                    "Gemini Google Search is unavailable because this project has no remaining grounding quota. "
+                    "Enable Google AI Studio billing, or use a public company/ATS job URL."
+                )
             raise RuntimeError("The Gemini project is out of quota or rate-limited")
         if response.status_code == 400:
             raise RuntimeError("Gemini rejected the request; check the model or search settings")
