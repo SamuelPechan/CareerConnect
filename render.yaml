@@ -18,7 +18,7 @@ services:
       - key: FRONTEND_ORIGINS
         sync: false
       - key: OPENAI_MODEL
-        value: gpt-6-astra
+        value: gpt-6.2-astra
 
 databases:
   - name: careerconnect-db

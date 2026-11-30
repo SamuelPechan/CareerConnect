@@ -271,7 +271,19 @@ def import_job_with_ai(job_url: str, settings: Settings) -> ImportedJob:
     except httpx.HTTPError as exc:
         raise RuntimeError("The AI job importer could not be reached") from exc
     if response.status_code >= 400:
-        raise RuntimeError("The AI job importer rejected the request")
+        try:
+            error_payload = response.json().get("error", {})
+        except (TypeError, ValueError, json.JSONDecodeError):
+            error_payload = {}
+        error_code = error_payload.get("code") if isinstance(error_payload, dict) else None
+        if response.status_code in {401, 403}:
+            raise RuntimeError("The OpenAI API key was rejected; check the key and project access")
+        if response.status_code == 404:
+            raise RuntimeError(f"The configured OpenAI model is unavailable: {settings.openai_model}")
+        if response.status_code == 429:
+            raise RuntimeError("The OpenAI project is out of quota or rate-limited")
+        suffix = f" ({error_code})" if error_code else ""
+        raise RuntimeError(f"The AI job importer rejected the request ({response.status_code}){suffix}")
     try:
         payload = response.json()
         output_text = payload.get("output_text", "")
