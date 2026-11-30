@@ -57,11 +57,11 @@ def import_opportunity_preview(
         imported = import_job_from_url(str(payload.job_url))
     except ValueError as exc:
         settings = get_settings()
-        if not settings.openai_api_key:
+        if not settings.gemini_api_key:
             raise HTTPException(
                 status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                 detail=(
-                    f"{exc} LinkedIn may block direct import. Add OPENAI_API_KEY to enable the public-web fallback, "
+                    f"{exc} LinkedIn may block direct import. Add GEMINI_API_KEY to enable the public-web fallback, "
                     "or use a public company/ATS job URL."
                 ),
             ) from exc

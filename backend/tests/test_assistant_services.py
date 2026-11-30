@@ -23,23 +23,33 @@ class FakeResponse:
 
     def json(self):
         return {
-            "output_text": json.dumps(
+            "candidates": [
                 {
-                    "recommendations": [
-                        {
-                            "name": "Alex Example",
-                            "job_title": "Engineering Manager",
-                            "company_name": "Example Labs",
-                            "profile_url": "https://www.linkedin.com/in/alex-example",
-                            "source_url": "https://example.com/team/alex-example",
-                            "source_title": "Example Labs team",
-                            "connection_reason": "Works on the team hiring for this role.",
-                            "evidence": "The public team page lists Alex as an Engineering Manager.",
-                            "confidence": "high",
-                        }
-                    ]
+                    "content": {
+                        "parts": [
+                            {
+                                "text": json.dumps(
+                                    {
+                                        "recommendations": [
+                                            {
+                                                "name": "Alex Example",
+                                                "job_title": "Engineering Manager",
+                                                "company_name": "Example Labs",
+                                                "profile_url": "https://www.linkedin.com/in/alex-example",
+                                                "source_url": "https://example.com/team/alex-example",
+                                                "source_title": "Example Labs team",
+                                                "connection_reason": "Works on the team hiring for this role.",
+                                                "evidence": "The public team page lists Alex as an Engineering Manager.",
+                                                "confidence": "high",
+                                            }
+                                        ]
+                                    }
+                                )
+                            }
+                        ]
+                    }
                 }
-            )
+            ]
         }
 
 
@@ -78,9 +88,9 @@ def test_job_import_rejects_local_urls() -> None:
 
 
 def test_recommendation_service_parses_structured_response(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr("app.services.recommendations.httpx.Client", FakeHttpClient)
+    monkeypatch.setattr("app.services.gemini.httpx.Client", FakeHttpClient)
     opportunity = JobOpportunity(title="Backend Intern", company_name="Example Labs", description="Build APIs.")
-    settings = Settings(openai_api_key="test-key", openai_model="test-model")
+    settings = Settings(gemini_api_key="test-key", gemini_model="test-model")
 
     recommendations = find_recommendations(opportunity, None, settings)
 
