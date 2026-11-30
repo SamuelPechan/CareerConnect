@@ -7,6 +7,7 @@ import httpx
 from app.core.config import Settings
 
 GEMINI_API_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models"
+GEMINI_FALLBACK_MODELS = ("gemini-3.8-flash", "gemini-flash-latest")
 
 
 def _gemini_schema(schema: dict[str, Any]) -> dict[str, Any]:
@@ -75,21 +76,29 @@ def generate_json(
     if use_google_search:
         request_body["tools"] = [{"google_search": {}}]
 
-    model = quote(settings.gemini_model, safe="")
-    url = f"{GEMINI_API_BASE_URL}/{model}:generateContent"
+    model_names = tuple(dict.fromkeys((settings.gemini_model, *GEMINI_FALLBACK_MODELS)))
+    response: httpx.Response | None = None
+    selected_model = settings.gemini_model
     try:
         with httpx.Client(timeout=35.0, trust_env=False) as client:
-            response = client.post(
-                url,
-                headers={
-                    "x-goog-api-key": settings.gemini_api_key,
-                    "Content-Type": "application/json",
-                },
-                json=request_body,
-            )
+            for model_name in model_names:
+                selected_model = model_name
+                model = quote(model_name, safe="")
+                response = client.post(
+                    f"{GEMINI_API_BASE_URL}/{model}:generateContent",
+                    headers={
+                        "x-goog-api-key": settings.gemini_api_key,
+                        "Content-Type": "application/json",
+                    },
+                    json=request_body,
+                )
+                if response.status_code != 404:
+                    break
     except httpx.HTTPError as exc:
         raise RuntimeError("The Gemini AI provider could not be reached") from exc
 
+    if response is None:
+        raise RuntimeError("The Gemini AI provider returned no response")
     if response.status_code >= 400:
         try:
             error_payload = response.json().get("error", {})
@@ -99,7 +108,7 @@ def generate_json(
         if response.status_code in {401, 403}:
             raise RuntimeError("The Gemini API key was rejected; check GEMINI_API_KEY and project access")
         if response.status_code == 404:
-            raise RuntimeError(f"The configured Gemini model is unavailable: {settings.gemini_model}")
+            raise RuntimeError(f"No configured Gemini model is available: {selected_model}")
         if response.status_code == 429:
             raise RuntimeError("The Gemini project is out of quota or rate-limited")
         if response.status_code == 400:
