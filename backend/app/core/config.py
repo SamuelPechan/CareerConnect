@@ -15,6 +15,10 @@ class Settings(BaseSettings):
     frontend_origins: str = "http://localhost:5173,http://localhost:5174"
     gemini_api_key: str | None = None
     gemini_model: str = "gemini-3.6-flash"
+    linkedin_client_id: str | None = None
+    linkedin_client_secret: str | None = None
+    linkedin_redirect_uri: str | None = None
+    linkedin_extra_scopes: str = ""
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
@@ -31,6 +35,20 @@ class Settings(BaseSettings):
     @property
     def allowed_frontend_origins(self) -> list[str]:
         return [origin.strip() for origin in self.frontend_origins.split(",") if origin.strip()]
+
+    @property
+    def linkedin_is_configured(self) -> bool:
+        return bool(self.linkedin_client_id and self.linkedin_client_secret and self.linkedin_redirect_uri)
+
+    @property
+    def linkedin_callback_uri(self) -> str:
+        return self.linkedin_redirect_uri or "http://localhost:8000/api/v1/integrations/linkedin/callback"
+
+    @property
+    def linkedin_scopes(self) -> list[str]:
+        base_scopes = ["openid", "profile", "email"]
+        extra_scopes = [scope.strip() for scope in self.linkedin_extra_scopes.split() if scope.strip()]
+        return list(dict.fromkeys(base_scopes + extra_scopes))
 
 
 @lru_cache

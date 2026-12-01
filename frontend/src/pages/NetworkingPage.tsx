@@ -106,7 +106,7 @@ export default function NetworkingPage({ onNavigate }: NetworkingPageProps) {
 
   return (
     <main className="dashboard-shell">
-      <nav className="topbar"><button className="brand brand-button" onClick={() => onNavigate('/')}>CareerConnect</button><div className="nav-actions"><button className="text-button" onClick={() => onNavigate('/')}>Dashboard</button><button className="text-button" onClick={() => onNavigate('/applications')}>Applications</button></div></nav>
+      <nav className="topbar"><button className="brand brand-button" onClick={() => onNavigate('/')}>CareerConnect</button><div className="nav-actions"><button className="text-button" onClick={() => onNavigate('/')}>Dashboard</button><button className="text-button" onClick={() => onNavigate('/applications')}>Applications</button><button className="text-button" onClick={() => onNavigate('/connections')}>Accounts</button></div></nav>
       <section className="page-content">
         <div className="page-heading"><div><p className="eyebrow">Networking</p><h1>Build relationships around your applications.</h1><p className="muted">Keep contacts, conversations, application connections, and next steps together.</p></div><button className="primary-button" onClick={() => onNavigate('/applications')}>Find more contacts</button></div>
         {error && <p className="error-message" role="alert">{error}</p>}

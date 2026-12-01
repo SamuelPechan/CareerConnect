@@ -107,11 +107,33 @@ export type Recommendation = {
   evidence: string
   confidence: 'high' | 'medium' | 'low'
   is_search_target?: boolean
+  is_connected?: boolean
 }
 
 export type RecommendationResponse = {
   recommendations: Recommendation[]
   provider_note: string
+  cached: boolean
+  run_number: number
+  can_find_more: boolean
+}
+
+export type LinkedInStatus = {
+  provider: 'linkedin'
+  configured: boolean
+  connected: boolean
+  display_name: string | null
+  scopes: string[]
+  capabilities: Record<string, boolean>
+  connection_count: number
+  last_synced_at: string | null
+  message: string
+}
+
+export type LinkedInSyncResponse = {
+  provider: 'linkedin'
+  synced_count: number
+  message: string
 }
 
 export type DiscoveryLink = {
@@ -295,11 +317,18 @@ export const api = {
     request<Application>(`/applications/${id}`, { method: 'PATCH', body: JSON.stringify(application) }, token),
   findContacts: (token: string, opportunityId: string) =>
     request<DiscoverySearch>(`/discovery/opportunities/${opportunityId}/find-contacts`, { method: 'POST' }, token),
-  recommendConnections: (token: string, opportunityId: string) =>
+  getRecommendationCache: (token: string, opportunityId: string) =>
+    request<RecommendationResponse | null>(`/assistant/recommendations/${opportunityId}`, {}, token),
+  recommendConnections: (token: string, opportunityId: string, findMore = false) =>
     request<RecommendationResponse>('/assistant/recommendations', {
       method: 'POST',
-      body: JSON.stringify({ opportunity_id: opportunityId, consent: true }),
+      body: JSON.stringify({ opportunity_id: opportunityId, consent: true, find_more: findMore }),
     }, token),
+  getLinkedInStatus: (token: string) => request<LinkedInStatus>('/integrations/linkedin/status', {}, token),
+  startLinkedIn: (token: string) => request<{ authorization_url: string }>('/integrations/linkedin/start', {}, token),
+  syncLinkedIn: (token: string) =>
+    request<LinkedInSyncResponse>('/integrations/linkedin/sync', { method: 'POST' }, token),
+  disconnectLinkedIn: (token: string) => request<void>('/integrations/linkedin', { method: 'DELETE' }, token),
   reviewDiscoveryLink: (token: string, linkId: string, reviewed: boolean) =>
     request<DiscoveryLink>(`/discovery/links/${linkId}`, { method: 'PATCH', body: JSON.stringify({ reviewed }) }, token),
   createContact: (token: string, contact: ContactCreate) =>

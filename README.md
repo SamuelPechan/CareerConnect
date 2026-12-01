@@ -15,20 +15,20 @@ database/     Database and migration notes
 
 ## Baseline release
 
-The baseline intentionally keeps the user in control. It does not log in to LinkedIn or another platform, scrape private data, send messages, or make recommendations from sensitive traits. External search links are opened by the user, and every saved person and message draft requires user review.
+The baseline intentionally keeps the user in control. It never asks for external-platform passwords, scrapes private data, sends messages automatically, or makes recommendations from sensitive traits. Official provider authorization is optional, external search links are opened by the user, and every saved person and message draft requires user review.
 
 The public workflow is:
 
 1. Create an account and add a small professional profile context.
 2. Paste a public job posting URL and review the imported metadata.
-3. If the AI provider is configured, approve a public-web recommendation search.
+3. If the AI provider is configured, approve a recommendation search; reopening the same job reuses its saved run.
 4. Review each evidence link and save only a person you choose to contact.
 5. Generate, edit, approve, copy, and manually send a message.
 6. Record the interaction and schedule a follow-up.
 
 ## Current implementation
 
-Phases 1–8 established the project foundation, JWT authentication, profiles, onboarding, job opportunities, applications, safe filtering/sorting, status tracking, dashboard basics, user-owned companies, contact discovery, confirmed contacts, application connections, interaction history, follow-up reminders, reviewed message drafts, and networking analytics. The current assistant phase adds public job metadata import and optional AI-assisted public-web recommendations.
+Phases 1–8 established the project foundation, JWT authentication, profiles, onboarding, job opportunities, applications, safe filtering/sorting, status tracking, dashboard basics, user-owned companies, contact discovery, confirmed contacts, application connections, interaction history, follow-up reminders, reviewed message drafts, and networking analytics. The current assistant phase adds public job metadata import, cached AI-assisted recommendations, and an optional LinkedIn OAuth foundation.
 
 ### Prerequisites
 
@@ -102,6 +102,7 @@ Backend deployment:
 - Set `APP_ENV=production`, a strong random `JWT_SECRET_KEY`, the managed `DATABASE_URL`, and the deployed frontend URL in `FRONTEND_ORIGINS`.
 - Use a production email provider before advertising password-reset support; local development intentionally returns reset tokens, while production does not.
 - `GEMINI_API_KEY` is optional. When configured, it stays on the backend and enables the recommendation search and public-web job import fallback. `GEMINI_MODEL` defaults to `gemini-3.8-flash` and can be overridden. The backend falls back to a current Gemini Flash alias if an older configured model is unavailable. Users must explicitly consent before a recommendation request; the backend sends only job details and limited professional context, never passwords, email addresses, resumes, private notes, or sensitive traits.
+- `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET`, and `LINKEDIN_REDIRECT_URI` are optional. If configured, the Connected Accounts page starts LinkedIn’s OAuth flow. Add restricted scopes such as `r_1st_connections` only after LinkedIn approves them for the developer application. Provider tokens are encrypted at rest using a key derived from the production JWT secret.
 - Recommendation searches are capped at three requests per user per rolling 24-hour period to control cost and abuse for the public demo.
 - Some job sites, especially LinkedIn, block unauthenticated server-side page reads. If direct metadata import fails and `GEMINI_API_KEY` is configured, CareerConnect can use Google Search grounding as a public-web fallback to verify the posting without using cookies or logging in.
 - The health check is `GET /api/v1/health`.
@@ -143,6 +144,12 @@ After both services are deployed, verify the health endpoint, register a test ac
 - `GET /api/v1/companies/{id}` — view one company
 - `GET /api/v1/companies/{id}/opportunities` — list opportunities for a company
 - `POST /api/v1/discovery/opportunities/{id}/find-contacts` — generate a user-reviewed contact search plan
+- `GET /api/v1/assistant/recommendations/{id}` — return saved recommendation runs without calling an AI provider
+- `POST /api/v1/assistant/recommendations` — create the first run or explicitly request more results
+- `GET /api/v1/integrations/linkedin/status` — return LinkedIn configuration and permission status
+- `GET /api/v1/integrations/linkedin/start` — create a signed LinkedIn OAuth authorization URL
+- `POST /api/v1/integrations/linkedin/sync` — refresh permitted first-degree connections
+- `DELETE /api/v1/integrations/linkedin` — disconnect LinkedIn and delete locally synced connection records
 - `GET /api/v1/discovery/searches/{id}` — retrieve a saved search plan
 - `PATCH /api/v1/discovery/links/{id}` — mark an external search link reviewed or unreviewed
 - `GET /api/v1/contacts` — list confirmed contacts with ownership-safe filters
@@ -173,8 +180,10 @@ All profile and resume endpoints require `Authorization: Bearer <token>`. User r
 - React and TypeScript handle presentation and client-side API integration.
 - FastAPI owns validation, authentication, authorization, business rules, and the REST contract.
 - SQLAlchemy and Alembic provide the PostgreSQL persistence layer and migrations.
-- External contact sources will be implemented behind provider interfaces. The first version will not scrape LinkedIn, Handshake, or other platforms.
+- External contact sources are implemented behind provider boundaries. The LinkedIn foundation uses OAuth and encrypted provider tokens; first-degree connection sync is enabled only when LinkedIn grants the restricted connection permission. Handshake and Indeed remain job-link sources until an approved account-data API is available.
 - Message drafts always require user review and approval; CareerConnect never sends messages automatically.
+
+Recommendation runs are persisted per user and job. Reopening a job returns saved results without calling Gemini; a user must explicitly choose “Find more recommendations” to request another run. Provider-synced LinkedIn connections are ranked locally first, which avoids an AI request entirely when permitted connection data is available.
 
 ## Planned phases
 
@@ -188,8 +197,9 @@ All profile and resume endpoints require `Authorization: Bearer <token>`. User r
 8. Dashboard analytics — complete
 9. Tests, documentation, and CI — complete
 10. Production deployment
-11. Optional browser-extension evaluation
+11. Connected-account foundation and recommendation caching — complete
+12. Optional browser-extension evaluation
 
 ## Known limitations
 
-Production deployment still requires creating the cloud services and setting their secrets. External provider integrations remain intentionally user-controlled, and the optional browser extension will remain separate from the core application.
+Production deployment still requires creating the cloud services and setting their secrets. LinkedIn OAuth requires a LinkedIn Developer application, an exact backend callback URL, and any restricted permissions approved for that application. The current implementation never stores provider passwords, never sends LinkedIn messages automatically, and keeps provider messaging disabled unless a future approved capability is explicitly implemented. Handshake student connection access is not assumed; its API access depends on a Career Services partnership.

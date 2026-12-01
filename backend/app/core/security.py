@@ -1,8 +1,10 @@
+import base64
 import hashlib
 import secrets
 from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
+from cryptography.fernet import Fernet, InvalidToken
 from jose import JWTError, jwt
 from pwdlib import PasswordHash
 
@@ -42,3 +44,20 @@ def decode_access_token(token: str) -> UUID:
     if not subject:
         raise JWTError("Token subject is missing")
     return UUID(subject)
+
+
+def _token_cipher() -> Fernet:
+    settings = get_settings()
+    key = base64.urlsafe_b64encode(hashlib.sha256(settings.jwt_secret_key.encode("utf-8")).digest())
+    return Fernet(key)
+
+
+def encrypt_provider_token(token: str) -> str:
+    return _token_cipher().encrypt(token.encode("utf-8")).decode("utf-8")
+
+
+def decrypt_provider_token(token: str) -> str:
+    try:
+        return _token_cipher().decrypt(token.encode("utf-8")).decode("utf-8")
+    except InvalidToken as exc:
+        raise ValueError("The connected provider token could not be decrypted") from exc

@@ -3,9 +3,9 @@ import json
 import pytest
 
 from app.core.config import Settings
-from app.db.models import JobOpportunity
+from app.db.models import ExternalConnection, JobOpportunity
 from app.services import gemini, job_import
-from app.services.recommendations import find_recommendations
+from app.services.recommendations import build_connection_recommendations, find_recommendations
 
 
 class FakeResponse:
@@ -181,3 +181,16 @@ def test_recommendation_service_uses_non_person_search_targets_when_empty(
 
     assert len(recommendations) == 3
     assert all(item["is_search_target"] is True for item in recommendations)
+
+
+def test_synced_connections_are_ranked_without_an_ai_call() -> None:
+    opportunity = JobOpportunity(title="Backend Engineer", company_name="Example Labs")
+    connections = [
+        ExternalConnection(name="Jordan Example", company_name="Example Labs", job_title="Backend Engineer"),
+        ExternalConnection(name="Taylor Other", company_name="Other Co", job_title="Designer"),
+    ]
+
+    recommendations = build_connection_recommendations(connections, opportunity, None)
+
+    assert recommendations[0]["name"] == "Jordan Example"
+    assert recommendations[0]["is_connected"] is True

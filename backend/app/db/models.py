@@ -2,7 +2,17 @@ from datetime import datetime
 from typing import Any
 from uuid import UUID, uuid4
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Index, String, Text, UniqueConstraint, func
+from sqlalchemy import (
+    Boolean,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+    func,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -54,6 +64,15 @@ class User(TimestampMixin, Base):
         back_populates="user", cascade="all, delete-orphan"
     )
     discovery_searches: Mapped[list["ContactDiscoverySearch"]] = relationship(
+        back_populates="user", cascade="all, delete-orphan"
+    )
+    recommendation_runs: Mapped[list["RecommendationRun"]] = relationship(
+        back_populates="user", cascade="all, delete-orphan"
+    )
+    connected_accounts: Mapped[list["ConnectedAccount"]] = relationship(
+        back_populates="user", cascade="all, delete-orphan"
+    )
+    external_connections: Mapped[list["ExternalConnection"]] = relationship(
         back_populates="user", cascade="all, delete-orphan"
     )
     password_reset_tokens: Mapped[list["PasswordResetToken"]] = relationship(
@@ -165,6 +184,86 @@ class JobOpportunity(TimestampMixin, Base):
     contacts: Mapped[list["Contact"]] = relationship(back_populates="opportunity")
     reminders: Mapped[list["FollowUpReminder"]] = relationship(back_populates="opportunity")
     message_drafts: Mapped[list["MessageDraft"]] = relationship(back_populates="opportunity")
+    recommendation_runs: Mapped[list["RecommendationRun"]] = relationship(
+        back_populates="opportunity", cascade="all, delete-orphan"
+    )
+
+
+class RecommendationRun(TimestampMixin, Base):
+    __tablename__ = "recommendation_runs"
+    __table_args__ = (
+        UniqueConstraint("user_id", "opportunity_id", "run_number"),
+        Index("ix_recommendation_runs_user_opportunity", "user_id", "opportunity_id", "run_number"),
+    )
+
+    id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True, default=uuid4)
+    user_id: Mapped[UUID] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    opportunity_id: Mapped[UUID] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("job_opportunities.id", ondelete="CASCADE"), nullable=False
+    )
+    run_number: Mapped[int] = mapped_column(Integer, nullable=False)
+    recommendations: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list, nullable=False)
+    provider_note: Mapped[str] = mapped_column(Text, nullable=False)
+    can_find_more: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+
+    user: Mapped[User] = relationship(back_populates="recommendation_runs")
+    opportunity: Mapped[JobOpportunity] = relationship(back_populates="recommendation_runs")
+
+
+class ConnectedAccount(TimestampMixin, Base):
+    __tablename__ = "connected_accounts"
+    __table_args__ = (
+        UniqueConstraint("user_id", "provider"),
+        Index("ix_connected_accounts_user_provider", "user_id", "provider"),
+    )
+
+    id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True, default=uuid4)
+    user_id: Mapped[UUID] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    provider: Mapped[str] = mapped_column(String(64), nullable=False)
+    provider_user_id: Mapped[str] = mapped_column(String(255), nullable=False)
+    display_name: Mapped[str | None] = mapped_column(String(250))
+    scopes: Mapped[list[str]] = mapped_column(JSONB, default=list, nullable=False)
+    capabilities: Mapped[dict[str, bool]] = mapped_column(JSONB, default=dict, nullable=False)
+    access_token_encrypted: Mapped[str] = mapped_column(Text, nullable=False)
+    refresh_token_encrypted: Mapped[str | None] = mapped_column(Text)
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    last_synced_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    user: Mapped[User] = relationship(back_populates="connected_accounts")
+    connections: Mapped[list["ExternalConnection"]] = relationship(
+        back_populates="account", cascade="all, delete-orphan"
+    )
+
+
+class ExternalConnection(TimestampMixin, Base):
+    __tablename__ = "external_connections"
+    __table_args__ = (
+        UniqueConstraint("user_id", "provider", "external_id"),
+        Index("ix_external_connections_user_provider", "user_id", "provider"),
+    )
+
+    id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True, default=uuid4)
+    user_id: Mapped[UUID] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    account_id: Mapped[UUID] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("connected_accounts.id", ondelete="CASCADE"), nullable=False
+    )
+    provider: Mapped[str] = mapped_column(String(64), nullable=False)
+    external_id: Mapped[str] = mapped_column(String(255), nullable=False)
+    name: Mapped[str] = mapped_column(String(250), nullable=False)
+    job_title: Mapped[str | None] = mapped_column(String(250))
+    company_name: Mapped[str | None] = mapped_column(String(250))
+    school: Mapped[str | None] = mapped_column(String(200))
+    profile_url: Mapped[str | None] = mapped_column(Text)
+    metadata_json: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict, nullable=False)
+
+    user: Mapped[User] = relationship(back_populates="external_connections")
+    account: Mapped[ConnectedAccount] = relationship(back_populates="connections")
 
 
 class Contact(TimestampMixin, Base):

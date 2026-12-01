@@ -6,6 +6,10 @@ from pydantic import AnyHttpUrl, BaseModel, Field
 
 class RecommendationRequest(BaseModel):
     opportunity_id: UUID
+    find_more: bool = Field(
+        default=False,
+        description="Requests a new provider call instead of returning the latest saved recommendation run",
+    )
     consent: bool = Field(
         description="Confirms the user understands that limited professional context will be sent to the AI search provider"
     )
@@ -22,8 +26,12 @@ class Recommendation(BaseModel):
     evidence: str
     confidence: Literal["high", "medium", "low"]
     is_search_target: bool = False
+    is_connected: bool = False
 
 
 class RecommendationResponse(BaseModel):
     recommendations: list[Recommendation]
     provider_note: str
+    cached: bool = False
+    run_number: int = 1
+    can_find_more: bool = True

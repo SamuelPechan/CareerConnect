@@ -77,6 +77,7 @@ export default function ApplicationsPage({ onNavigate }: ApplicationsPageProps) 
         <div className="nav-actions">
           <button className="text-button" onClick={() => onNavigate('/')}>Workspace</button>
           <button className="text-button" onClick={() => onNavigate('/networking')}>Contacts</button>
+          <button className="text-button" onClick={() => onNavigate('/connections')}>Accounts</button>
         </div>
       </nav>
       <section className="page-content">

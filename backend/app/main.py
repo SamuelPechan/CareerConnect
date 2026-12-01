@@ -8,6 +8,7 @@ from app.api.routes.contacts import router as contacts_router
 from app.api.routes.dashboard import router as dashboard_router
 from app.api.routes.discovery import router as discovery_router
 from app.api.routes.health import router as health_router
+from app.api.routes.integrations import router as integrations_router
 from app.api.routes.message_drafts import router as message_drafts_router
 from app.api.routes.networking import router as networking_router
 from app.api.routes.opportunities import router as opportunities_router
@@ -39,6 +40,7 @@ async def add_security_headers(request, call_next):
     return response
 
 app.include_router(health_router, prefix=settings.api_prefix)
+app.include_router(integrations_router, prefix=settings.api_prefix)
 app.include_router(auth_router, prefix=settings.api_prefix)
 app.include_router(assistant_router, prefix=settings.api_prefix)
 app.include_router(dashboard_router, prefix=settings.api_prefix)

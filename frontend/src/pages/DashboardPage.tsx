@@ -31,6 +31,7 @@ export default function DashboardPage({ onNavigate }: DashboardPageProps) {
         <div className="nav-actions">
           <button className="text-button" onClick={() => onNavigate('/applications')}>Jobs</button>
           <button className="text-button" onClick={() => onNavigate('/networking')}>Contacts</button>
+          <button className="text-button" onClick={() => onNavigate('/connections')}>Accounts</button>
           <button className="text-button" onClick={() => void logout()}>Log out</button>
         </div>
       </nav>
@@ -54,7 +55,7 @@ export default function DashboardPage({ onNavigate }: DashboardPageProps) {
           <div className="section-heading"><div><p className="eyebrow">Recent work</p><h2>Saved jobs</h2></div>{opportunities.length > 0 && <button className="text-button" onClick={() => onNavigate('/applications')}>View all</button>}</div>
           {opportunities.length === 0 ? <div className="empty-state panel"><h3>No jobs yet</h3><p className="muted">Import a role to start building a focused outreach plan.</p></div> : <div className="opportunity-list">{opportunities.map((opportunity) => <article className="opportunity-card" key={opportunity.id}><span className="card-status">{opportunity.status.replaceAll('_', ' ')}</span><strong>{opportunity.title}</strong><span>{opportunity.company_name}</span><div className="card-actions"><button className="secondary-button" onClick={() => onNavigate(`/recommendations/${opportunity.id}`)}>Find recommendations</button></div></article>)}</div>}
         </section>
-        <p className="privacy-note"><strong>Safety promise:</strong> CareerConnect uses public professional sources only, never logs in to external platforms or sends messages, and never uses sensitive traits for recommendations. You approve every saved person and every message.</p>
+        <p className="privacy-note"><strong>Safety promise:</strong> CareerConnect uses only provider data you explicitly authorize, never stores external passwords, never uses sensitive traits for recommendations, and keeps message sending manual unless a provider-approved capability is separately enabled. You approve every saved person and every message.</p>
         <p className="muted signed-in-note">Signed in as {user?.email}.</p>
       </section>
     </main>
