@@ -106,6 +106,7 @@ export type Recommendation = {
   connection_reason: string
   evidence: string
   confidence: 'high' | 'medium' | 'low'
+  is_search_target?: boolean
 }
 
 export type RecommendationResponse = {

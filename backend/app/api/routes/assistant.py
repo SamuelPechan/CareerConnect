@@ -70,10 +70,12 @@ def recommend_connections(
             recommendations.append(Recommendation.model_validate(item))
         except (ValidationError, TypeError, ValueError):
             continue
-    return RecommendationResponse(
-        recommendations=recommendations,
-        provider_note=(
-            "These are AI-assisted suggestions based on the job and profile context, not live-verified endorsements. "
-            "Review every public source before saving anyone."
-        ),
+    has_search_targets = any(recommendation.is_search_target for recommendation in recommendations)
+    provider_note = (
+        "No individual was auto-identified, so these are role-based public search targets. Review the results before "
+        "saving a person."
+        if has_search_targets
+        else "These are AI-assisted suggestions based on the job and profile context, not live-verified endorsements. "
+        "Review every public source before saving anyone."
     )
+    return RecommendationResponse(recommendations=recommendations, provider_note=provider_note)

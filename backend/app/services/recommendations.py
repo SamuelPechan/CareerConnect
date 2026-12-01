@@ -1,5 +1,6 @@
 import json
 from typing import Any
+from urllib.parse import quote
 
 from app.core.config import Settings
 from app.db.models import JobOpportunity, UserProfile
@@ -49,6 +50,49 @@ def _safe_list(value: object, limit: int = 8) -> list[str]:
     return [str(item).strip()[:120] for item in value if str(item).strip()][:limit]
 
 
+def _public_search_url(query: str) -> str:
+    return f"https://www.google.com/search?q={quote(query)}"
+
+
+def build_search_targets(opportunity: JobOpportunity, profile: UserProfile | None) -> list[dict[str, str | bool]]:
+    company = opportunity.company_name.strip()
+    title = opportunity.title.strip()
+    school = profile.school.strip() if profile and profile.school else ""
+    targets = [
+        (
+            f"Current engineers at {company}",
+            f'site:linkedin.com/in "{company}" "{title}"',
+            "Search for current team members whose work overlaps this role.",
+        ),
+        (
+            f"Hiring manager or engineering lead at {company}",
+            f'site:linkedin.com/in "{company}" ("engineering manager" OR "technical lead")',
+            "Search for a likely hiring-side contact and verify their current role.",
+        ),
+        (
+            f"{school} alumni at {company}" if school else f"Former employees at {company}",
+            f'site:linkedin.com/in "{company}" "{school or title}"',
+            "Search for a professional connection through an explicit school or career link.",
+        ),
+    ]
+    source_url = opportunity.job_url or _public_search_url(f'"{company}" "{title}" job')
+    return [
+        {
+            "name": name,
+            "job_title": title,
+            "company_name": company,
+            "profile_url": _public_search_url(query),
+            "source_url": source_url,
+            "source_title": "Public search target",
+            "connection_reason": reason,
+            "evidence": "No individual was automatically identified. Review the public search results before saving a person.",
+            "confidence": "low",
+            "is_search_target": True,
+        }
+        for name, query, reason in targets
+    ]
+
+
 def build_prompt(opportunity: JobOpportunity, profile: UserProfile | None) -> str:
     profile_context = {
         "school": profile.school if profile else None,
@@ -96,4 +140,5 @@ def find_recommendations(
     recommendations = parsed.get("recommendations", [])
     if not isinstance(recommendations, list):
         raise RuntimeError("The recommendation provider returned an invalid result")
-    return [item for item in recommendations[:5] if isinstance(item, dict)]
+    cleaned = [item for item in recommendations[:5] if isinstance(item, dict)]
+    return cleaned or build_search_targets(opportunity, profile)

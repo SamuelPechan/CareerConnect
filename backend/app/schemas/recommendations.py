@@ -21,6 +21,7 @@ class Recommendation(BaseModel):
     connection_reason: str
     evidence: str
     confidence: Literal["high", "medium", "low"]
+    is_search_target: bool = False
 
 
 class RecommendationResponse(BaseModel):

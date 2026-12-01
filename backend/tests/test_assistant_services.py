@@ -164,3 +164,20 @@ def test_gemini_parser_accepts_fenced_json() -> None:
     parsed = gemini._parse_json_text('```json\n{"recommendations": []}\n```')
 
     assert parsed == {"recommendations": []}
+
+
+def test_recommendation_service_uses_non_person_search_targets_when_empty(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr("app.services.recommendations.generate_json", lambda **kwargs: {"recommendations": []})
+    opportunity = JobOpportunity(
+        title="Backend Intern",
+        company_name="Example Labs",
+        job_url="https://jobs.example.com/backend-intern",
+    )
+    settings = Settings(gemini_api_key="test-key", gemini_model="test-model")
+
+    recommendations = find_recommendations(opportunity, None, settings)
+
+    assert len(recommendations) == 3
+    assert all(item["is_search_target"] is True for item in recommendations)
