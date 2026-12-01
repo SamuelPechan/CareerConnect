@@ -4,7 +4,7 @@ import pytest
 
 from app.core.config import Settings
 from app.db.models import JobOpportunity
-from app.services import job_import
+from app.services import gemini, job_import
 from app.services.recommendations import find_recommendations
 
 
@@ -158,3 +158,9 @@ def test_recommendation_service_parses_structured_response(monkeypatch: pytest.M
 
     assert recommendations[0]["name"] == "Alex Example"
     assert recommendations[0]["source_url"] == "https://example.com/team/alex-example"
+
+
+def test_gemini_parser_accepts_fenced_json() -> None:
+    parsed = gemini._parse_json_text('```json\n{"recommendations": []}\n```')
+
+    assert parsed == {"recommendations": []}

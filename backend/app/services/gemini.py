@@ -1,4 +1,5 @@
 import json
+import re
 from typing import Any
 from urllib.parse import quote
 
@@ -50,7 +51,31 @@ def _response_text(payload: dict[str, Any]) -> str:
         for part in parts:
             if isinstance(part, dict) and isinstance(part.get("text"), str):
                 text_parts.append(part["text"])
-    return "\n".join(text_parts).strip()
+    return text_parts[0].strip() if text_parts else ""
+
+
+def _parse_json_text(text: str) -> dict[str, Any]:
+    """Parse JSON even when a model wraps it in a Markdown fence or short preamble."""
+    cleaned = text.strip()
+    if not cleaned:
+        raise ValueError("Gemini returned no text")
+
+    fenced = re.fullmatch(r"```(?:json)?\s*(.*?)\s*```", cleaned, flags=re.DOTALL | re.IGNORECASE)
+    if fenced:
+        cleaned = fenced.group(1).strip()
+
+    try:
+        parsed = json.loads(cleaned)
+    except json.JSONDecodeError:
+        start = cleaned.find("{")
+        end = cleaned.rfind("}")
+        if start < 0 or end <= start:
+            raise
+        parsed = json.loads(cleaned[start : end + 1])
+
+    if not isinstance(parsed, dict):
+        raise ValueError("Gemini returned a non-object JSON result")
+    return parsed
 
 
 def generate_json(
@@ -131,9 +156,7 @@ def generate_json(
 
     try:
         payload = response.json()
-        parsed = json.loads(_response_text(payload))
+        parsed = _parse_json_text(_response_text(payload))
     except (TypeError, ValueError, json.JSONDecodeError) as exc:
         raise RuntimeError("Gemini returned an invalid structured result") from exc
-    if not isinstance(parsed, dict):
-        raise RuntimeError("Gemini returned an invalid structured result")
     return parsed
