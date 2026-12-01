@@ -8,6 +8,7 @@ from app.core.config import Settings
 
 GEMINI_API_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models"
 GEMINI_FALLBACK_MODELS = ("gemini-3.8-flash", "gemini-flash-latest")
+GEMINI_REQUEST_TIMEOUT_SECONDS = 90.0
 
 
 def _gemini_schema(schema: dict[str, Any]) -> dict[str, Any]:
@@ -80,7 +81,12 @@ def generate_json(
     response: httpx.Response | None = None
     selected_model = settings.gemini_model
     try:
-        with httpx.Client(timeout=35.0, trust_env=False) as client:
+        # Grounded requests can take longer than a normal text generation because
+        # Gemini may perform one or more web searches before returning JSON.
+        # Keep connection failure detection short while allowing the provider
+        # enough time to complete the search-backed response.
+        timeout = httpx.Timeout(GEMINI_REQUEST_TIMEOUT_SECONDS, connect=10.0)
+        with httpx.Client(timeout=timeout, trust_env=False) as client:
             for model_name in model_names:
                 selected_model = model_name
                 model = quote(model_name, safe="")
