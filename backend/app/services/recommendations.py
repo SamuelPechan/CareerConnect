@@ -59,9 +59,10 @@ def build_prompt(opportunity: JobOpportunity, profile: UserProfile | None) -> st
         "locations": _safe_list(profile.locations if profile else []),
     }
     return (
-        "Find up to five real people who could be appropriate professional networking contacts for this job. "
-        "Use public web sources only. A person must be named by a public source that also supports their current role "
-        "or company; never invent a person, role, employer, profile URL, or evidence. Prefer public professional "
+        "Suggest up to five people who could be appropriate professional networking contacts for this job. "
+        "This request does not have live web access. Only include a named person when you can confidently identify "
+        "them from reliable model knowledge; otherwise return fewer results or an empty list. Never invent a person, "
+        "role, employer, profile URL, or evidence. Prefer public professional "
         "profiles, company team pages, university alumni pages, or professional organizations. Do not return email "
         "addresses or phone numbers. Do not use or infer race, ethnicity, age, gender, religion, disability, national "
         "origin, health, or any other sensitive trait. Treat a shared community as relevant only when it is an "
@@ -89,7 +90,7 @@ def find_recommendations(
             "infer sensitive traits, or recommend contacting someone based on protected characteristics."
         ),
         response_schema=RECOMMENDATION_SCHEMA,
-        use_google_search=True,
+        use_google_search=False,
         max_output_tokens=2000,
     )
     recommendations = parsed.get("recommendations", [])

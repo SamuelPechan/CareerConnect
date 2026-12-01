@@ -72,5 +72,8 @@ def recommend_connections(
             continue
     return RecommendationResponse(
         recommendations=recommendations,
-        provider_note="These are public-web suggestions, not verified endorsements. Review the evidence before saving anyone.",
+        provider_note=(
+            "These are AI-assisted suggestions based on the job and profile context, not live-verified endorsements. "
+            "Review every public source before saving anyone."
+        ),
     )
