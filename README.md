@@ -113,6 +113,13 @@ Frontend deployment:
 - Import the repository into Vercel with `frontend` as the project root.
 - Set `VITE_PUBLIC_API_BASE_URL` to the public backend URL plus `/api/v1`, then deploy. The frontend API base URL is public configuration, not a secret.
 
+One-click capture:
+
+- `extension/` contains a local Manifest V3 Chrome/Edge extension for the class demo.
+- The extension reads only basic metadata from the active page after the user clicks it, then opens `/capture` for a user review step.
+- The capture page can save the page as a job or a verified contact. It never receives passwords, cookies, inboxes, connection lists, or background-page data.
+- The Outreach page provides a safe platform handoff: copy a reviewed draft and open the saved public source. The user still reviews and sends the message on the external platform.
+
 After both services are deployed, verify the health endpoint, register a test account, complete onboarding, import a public job URL, and confirm that recommendations, Networking, reminders, and message drafts can reach the production API. Never commit `.env`, production secrets, private resumes, or database credentials.
 
 ### Authentication and onboarding API

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CareerConnect Capture</title>
+    <style>
+      :root { color: #1f2742; background: #f7f8fc; font: 14px Inter, system-ui, sans-serif; }
+      body { width: 320px; margin: 0; padding: 18px; }
+      h1 { margin: 0 0 6px; font-size: 20px; letter-spacing: -.03em; }
+      p { color: #667085; line-height: 1.45; }
+      .source { margin: 14px 0; padding: 11px; border: 1px solid #e4e6f2; border-radius: 10px; background: white; }
+      .source strong, .source small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .source small { margin-top: 5px; color: #788198; }
+      .buttons { display: grid; gap: 8px; }
+      button { border: 0; border-radius: 9px; padding: 10px 12px; color: white; background: linear-gradient(135deg, #665fe6, #8a53d8); font: inherit; font-weight: 800; cursor: pointer; }
+      button.secondary { color: #554fd0; background: #eeefff; }
+      button:disabled { cursor: wait; opacity: .55; }
+      .privacy { margin: 12px 0 0; font-size: 12px; }
+      #status { min-height: 18px; margin: 10px 0 0; color: #4d4a9c; font-size: 12px; }
+    </style>
+  </head>
+  <body>
+    <h1>CareerConnect Capture</h1>
+    <p>Capture only the page you are actively reviewing. CareerConnect will show a confirmation screen before saving anything.</p>
+    <div class="source">
+      <strong id="pageTitle">Reading current page…</strong>
+      <small id="pageUrl"></small>
+    </div>
+    <div class="buttons">
+      <button id="jobButton" disabled>Capture as job</button>
+      <button id="contactButton" class="secondary" disabled>Capture as person</button>
+      <button id="appButton" class="secondary">Open CareerConnect</button>
+    </div>
+    <p class="privacy">This extension does not read passwords, cookies, inboxes, connection lists, or background tabs.</p>
+    <p id="status" role="status"></p>
+    <script src="popup.js"></script>
+  </body>
+</html>

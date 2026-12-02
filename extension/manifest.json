@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "CareerConnect Capture",
+  "version": "0.1.0",
+  "description": "Capture the public page you are actively reviewing and send it to CareerConnect for confirmation.",
+  "permissions": [
+    "activeTab",
+    "scripting"
+  ],
+  "action": {
+    "default_title": "Capture to CareerConnect",
+    "default_popup": "popup.html"
+  }
+}

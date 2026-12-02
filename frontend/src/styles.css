@@ -264,5 +264,12 @@ fieldset { border-color: #e4e6f2; }
 .outreach-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: .6rem; max-width: 260px; }
 .outreach-link { text-decoration: none; }
 .outreach-empty { padding-bottom: .75rem; }
+.capture-page { display: grid; gap: 1.25rem; }
+.capture-source-card, .capture-form-card { display: grid; gap: 1rem; }
+.capture-source-card h2 { margin: .5rem 0 .25rem; color: #1f2742; }
+.capture-description { margin: 0; padding: .9rem 1rem; border-radius: 10px; color: #555d79; background: #f6f7fb; line-height: 1.55; }
+.capture-kind-switch { display: inline-flex; gap: .35rem; width: fit-content; padding: .3rem; border-radius: 12px; background: #f0f1f6; }
+.capture-kind { border: 0; border-radius: 9px; padding: .65rem .85rem; color: #69728b; background: transparent; font-weight: 800; }
+.capture-kind.active { color: #fff; background: #665fe6; box-shadow: 0 5px 12px rgba(102, 95, 230, .2); }
 @media (max-width: 1000px) { .integration-grid { grid-template-columns: 1fr; } .integration-card { min-height: auto; } }
 @media (max-width: 850px) { .outreach-summary-grid { grid-template-columns: 1fr; } .outreach-item { grid-template-columns: 1fr; } .outreach-actions { justify-content: flex-start; max-width: none; } }

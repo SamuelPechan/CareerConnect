@@ -23,6 +23,18 @@ const messageTypeLabel = (messageType: string) => {
   return 'Thank-you note'
 }
 
+const externalLinkLabel = (value: string) => {
+  try {
+    const parsed = new URL(value)
+    if ((parsed.hostname.includes('google.') || parsed.hostname.includes('bing.')) && parsed.pathname.includes('search')) {
+      return 'Open public search ↗'
+    }
+  } catch {
+    return 'Open source ↗'
+  }
+  return 'Open profile ↗'
+}
+
 export default function ConnectionsPage({ onNavigate }: ConnectionsPageProps) {
   const { token } = useAuth()
   const [status, setStatus] = useState<LinkedInStatus | null>(null)
@@ -148,6 +160,28 @@ export default function ConnectionsPage({ onNavigate }: ConnectionsPageProps) {
     }
   }
 
+  const handoffDraft = async (draft: MessageDraft) => {
+    const contact = contactById.get(draft.contact_id)
+    if (!contact?.profile_url) {
+      await copyDraft(draft)
+      return
+    }
+    if (!token) return
+    setWorkingDraftId(draft.id)
+    try {
+      await navigator.clipboard.writeText(draft.body)
+      const updated = await api.updateMessageDraft(token, draft.id, { status: 'copied' })
+      setDrafts((current) => current.map((item) => item.id === updated.id ? updated : item))
+      window.open(contact.profile_url, '_blank', 'noopener,noreferrer')
+      setNotice('Draft copied and the public source opened. Review it once more before sending.')
+      setError(null)
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Unable to prepare this handoff.')
+    } finally {
+      setWorkingDraftId(null)
+    }
+  }
+
   if (isLoading) return <main className="shell"><p>Loading your outreach workspace…</p></main>
 
   return (
@@ -207,7 +241,8 @@ export default function ConnectionsPage({ onNavigate }: ConnectionsPageProps) {
                     </div>
                     <div className="outreach-actions">
                       <button className="primary-button" onClick={() => onNavigate(`/message-drafts/${draft.contact_id}`)}>Review draft</button>
-                      {contact?.profile_url && <a className="secondary-button outreach-link" href={contact.profile_url} target="_blank" rel="noreferrer">Open profile ↗</a>}
+                      {contact?.profile_url && <button className="primary-button" onClick={() => void handoffDraft(draft)} disabled={isDraftWorking}>{isDraftWorking ? 'Working…' : 'Copy & open'}</button>}
+                      {contact?.profile_url && <a className="secondary-button outreach-link" href={contact.profile_url} target="_blank" rel="noreferrer">{externalLinkLabel(contact.profile_url)}</a>}
                       <button className="secondary-button" onClick={() => void copyDraft(draft)} disabled={isDraftWorking}>{isDraftWorking ? 'Working…' : 'Copy message'}</button>
                       {draft.status !== 'sent' && <button className="text-button" onClick={() => void updateDraftStatus(draft, 'sent', 'Marked as sent. Add an interaction or follow-up when you hear back.')} disabled={isDraftWorking}>Mark as sent</button>}
                     </div>

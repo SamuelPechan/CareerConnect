@@ -11,6 +11,7 @@ import OnboardingPage from './pages/OnboardingPage'
 import ForgotPasswordPage from './pages/ForgotPasswordPage'
 import ResetPasswordPage from './pages/ResetPasswordPage'
 import ConnectionsPage from './pages/ConnectionsPage'
+import CapturePage from './pages/CapturePage'
 
 function AppContent() {
   const { user, profile, isLoading, refreshProfile } = useAuth()
@@ -41,6 +42,7 @@ function AppContent() {
   if (path.startsWith('/message-drafts/')) {
     return <MessageDraftPage contactId={path.split('/')[2]} onNavigate={navigate} />
   }
+  if (path === '/capture') return <CapturePage onNavigate={navigate} />
   if (path === '/connections') return <ConnectionsPage onNavigate={navigate} />
   if (path === '/applications') return <ApplicationsPage onNavigate={navigate} />
   return <DashboardPage onNavigate={navigate} />
