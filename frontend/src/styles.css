@@ -145,6 +145,9 @@ textarea { min-height: 90px; resize: vertical; }
 .activity-item span { display: grid; gap: .25rem; }
 .activity-item small { color: #71867d; line-height: 1.4; }
 .activity-item.completed { opacity: .55; text-decoration: line-through; }
+.activity-disclosure { margin-top: 1rem; border-top: 1px solid #e7e8f1; }
+.activity-disclosure summary { cursor: pointer; padding: 1rem 0 .2rem; color: #313a58; font-weight: 800; }
+.activity-disclosure-body { padding: .7rem 0 .25rem; }
 .draft-page { display: grid; gap: 1.25rem; }
 .draft-context h2, .draft-editor h2 { margin: .5rem 0; color: #17332b; }
 .draft-body-label { margin-top: 1rem; }
@@ -271,5 +274,16 @@ fieldset { border-color: #e4e6f2; }
 .capture-kind-switch { display: inline-flex; gap: .35rem; width: fit-content; padding: .3rem; border-radius: 12px; background: #f0f1f6; }
 .capture-kind { border: 0; border-radius: 9px; padding: .65rem .85rem; color: #69728b; background: transparent; font-weight: 800; }
 .capture-kind.active { color: #fff; background: #665fe6; box-shadow: 0 5px 12px rgba(102, 95, 230, .2); }
+.workflow-job > span { background: #4f7cff; }
+.workflow-research > span { background: #8a53d8; }
+.workflow-outreach > span { background: #e87563; }
+.jobs-panel { border-top: 4px solid #4f7cff; }
+.research-panel { border-top: 4px solid #8a53d8; }
+.outreach-queue { border-top: 4px solid #e87563; }
+.compact-note { padding: .65rem .85rem; font-size: .9rem; }
+.research-action { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+.result-note { margin: 0 0 1rem; }
+.search-plan-card { border-left: 4px solid #f0b24b; }
+.verified-recommendation-card { border-left: 4px solid #8a53d8; }
 @media (max-width: 1000px) { .integration-grid { grid-template-columns: 1fr; } .integration-card { min-height: auto; } }
 @media (max-width: 850px) { .outreach-summary-grid { grid-template-columns: 1fr; } .outreach-item { grid-template-columns: 1fr; } .outreach-actions { justify-content: flex-start; max-width: none; } }

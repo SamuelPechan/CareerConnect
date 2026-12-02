@@ -183,6 +183,37 @@ def test_recommendation_service_uses_non_person_search_targets_when_empty(
     assert all(item["is_search_target"] is True for item in recommendations)
 
 
+def test_recommendation_service_downgrades_broad_alumni_label_to_search_plan(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        "app.services.recommendations.generate_json",
+        lambda **kwargs: {
+            "recommendations": [
+                {
+                    "name": "Cal Poly Pomona alumni at Example Labs",
+                    "job_title": "Unknown",
+                    "company_name": "Example Labs",
+                    "profile_url": "https://www.google.com/search?q=cal+poly+pomona+example+labs",
+                    "source_url": "https://jobs.example.com/backend-intern",
+                    "source_title": "Search result",
+                    "connection_reason": "Possible school connection",
+                    "evidence": "A broad search was returned.",
+                    "confidence": "medium",
+                }
+            ]
+        },
+    )
+    opportunity = JobOpportunity(title="Backend Intern", company_name="Example Labs")
+    settings = Settings(gemini_api_key="test-key", gemini_model="test-model")
+
+    recommendations = find_recommendations(opportunity, None, settings)
+
+    assert recommendations[0]["is_search_target"] is True
+    assert recommendations[0]["name"].startswith("Search plan:")
+    assert recommendations[0]["job_title"] == "Unverified search plan"
+
+
 def test_synced_connections_are_ranked_without_an_ai_call() -> None:
     opportunity = JobOpportunity(title="Backend Engineer", company_name="Example Labs")
     connections = [

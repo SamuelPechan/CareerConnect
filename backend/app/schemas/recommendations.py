@@ -25,6 +25,7 @@ class Recommendation(BaseModel):
     connection_reason: str
     evidence: str
     confidence: Literal["high", "medium", "low"]
+    school: str | None = None
     is_search_target: bool = False
     is_connected: bool = False
 

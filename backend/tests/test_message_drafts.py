@@ -23,3 +23,21 @@ def test_generated_linkedin_draft_uses_reviewed_context() -> None:
     assert "Software Engineer Intern" in body
     assert "university alumni" in body.lower()
     assert "review" not in body.lower()
+
+
+def test_generated_draft_names_a_verified_shared_school() -> None:
+    user = SimpleNamespace(
+        email="student@example.com",
+        profile=SimpleNamespace(school="Cal Poly Pomona", major="Computer Science"),
+    )
+    contact = SimpleNamespace(
+        name="Taylor Engineer",
+        company_name="Intropic",
+        school="Cal Poly Pomona",
+        relationship_reason="Verified public profile and school connection",
+    )
+    opportunity = SimpleNamespace(title="Software Engineer", company_name="Intropic")
+
+    _, body = generate_content("linkedin", user, contact, opportunity)
+
+    assert "We both attended Cal Poly Pomona." in body

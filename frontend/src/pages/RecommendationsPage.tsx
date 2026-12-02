@@ -62,21 +62,22 @@ export default function RecommendationsPage({ opportunityId, onNavigate }: Recom
   }
 
   const saveAndDraft = async (recommendation: Recommendation) => {
-    if (!token || !opportunity) return
+    if (!token || !opportunity || recommendation.is_search_target) return
     setSavingName(recommendation.name)
     try {
       const contact = await api.createContact(token, {
         name: recommendation.name,
         job_title: recommendation.job_title,
         company_name: recommendation.company_name,
+        school: recommendation.school || undefined,
         relationship_reason: recommendation.connection_reason,
         source_platform: recommendation.is_connected ? 'LinkedIn connection' : 'Public web research',
         profile_url: recommendation.profile_url,
-        notes: `${recommendation.evidence} Evidence: ${recommendation.source_title} — ${recommendation.source_url}`,
+        notes: recommendation.evidence + ' Evidence: ' + recommendation.source_title + ' — ' + recommendation.source_url,
         opportunity_id: opportunity.id,
         company_id: opportunity.company_id || undefined,
       })
-      onNavigate(`/message-drafts/${contact.id}`)
+      onNavigate('/message-drafts/' + contact.id)
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Unable to save this recommendation.')
     } finally {
@@ -84,10 +85,13 @@ export default function RecommendationsPage({ opportunityId, onNavigate }: Recom
     }
   }
 
-  if (isLoading) return <main className="shell"><p>Loading recommendation context…</p></main>
+  if (isLoading) return <main className="shell"><p>Loading job research…</p></main>
 
   const hasResults = recommendations.length > 0
   const hasRun = runNumber > 0
+  const searchPlanCount = recommendations.filter((recommendation) => recommendation.is_search_target).length
+  const peopleCount = recommendations.length - searchPlanCount
+  const resultHeading = peopleCount > 0 ? 'People to verify' : 'Search plans to complete'
 
   return (
     <main className="dashboard-shell">
@@ -102,36 +106,36 @@ export default function RecommendationsPage({ opportunityId, onNavigate }: Recom
       <section className="page-content assistant-page">
         <div className="page-heading">
           <div>
-            <p className="eyebrow">Career assistant</p>
-            <h1>Find people worth reaching out to.</h1>
-            <p className="muted">CareerConnect saves each recommendation run for this job, so reopening it does not spend another AI request. It never sends outreach automatically.</p>
+            <p className="eyebrow">Job research</p>
+            <h1>Who could help with this job?</h1>
+            <p className="muted">{opportunity?.title}{opportunity?.company_name ? ' · ' + opportunity.company_name : ''}</p>
           </div>
         </div>
         {error && <p className="error-message" role="alert">{error}</p>}
-        {opportunity && <section className="panel assistant-start">
-          <p className="eyebrow">Job context</p>
-          <h2>{opportunity.title}</h2>
-          <p className="muted">{opportunity.company_name}{opportunity.location ? ` · ${opportunity.location}` : ''}</p>
-          <p className="privacy-note"><strong>Privacy and cost check:</strong> {hasRun ? 'Finding more will use another provider request; reopening this job uses the saved results.' : 'The first search sends this job’s public details and limited professional context from your profile to Gemini.'} CareerConnect does not send your email, password, resume, private notes, or sensitive traits.</p>
-          {hasRun && <p className="cache-note">Saved recommendation run {runNumber}. The results below are loaded from CareerConnect storage and can be reused without another AI call.</p>}
-          {(!hasRun || canFindMore) && <>
-            <label className="consent-row"><input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />I understand and want CareerConnect to {hasRun ? 'look for more recommendations' : 'run the first recommendation search'}.</label>
-            <button className="primary-button" onClick={() => void findRecommendations()} disabled={!consent || isSearching}>
-              {isSearching ? (hasRun ? 'Finding more…' : 'Generating suggestions…') : (hasRun ? 'Find more recommendations' : 'Find recommendations')}
-            </button>
-          </>}
+        {opportunity && <section className="panel assistant-start research-panel">
+          <div className="section-heading"><div><p className="eyebrow">One focused search</p><h2>{hasRun ? 'Review the saved results' : 'Find people worth verifying'}</h2></div>{hasRun && <span className="count-badge">Run {runNumber} saved</span>}</div>
+          <p className="muted">{hasRun ? 'These results are cached. Finding more is optional and uses another provider request.' : 'CareerConnect uses grounded public sources when available and never treats a broad search result as a confirmed person.'}</p>
+          <p className="privacy-note compact-note"><strong>Privacy:</strong> only the job and limited professional context are used. Passwords, private messages, resumes, and sensitive traits are excluded.</p>
+          {(!hasRun || canFindMore) && <div className="research-action"><label className="consent-row"><input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />I understand this will search public professional information.</label><button className="primary-button" onClick={() => void findRecommendations()} disabled={!consent || isSearching}>{isSearching ? 'Searching public sources…' : hasRun ? 'Find more people' : 'Find people'}</button></div>}
         </section>}
         {hasResults && <section>
-          <div className="section-heading"><div><p className="eyebrow">Review results</p><h2>Potential connections to verify</h2></div><span className="count-badge">{recommendations.length}</span></div>
-          <p className="muted">{providerNote}</p>
-          <div className="recommendation-list">{recommendations.map((recommendation) => <article className="panel recommendation-card" key={`${recommendation.name}-${recommendation.source_url}`}>
-            <div className="recommendation-heading"><div><span className={`confidence-badge confidence-${recommendation.confidence}`}>{recommendation.is_search_target ? 'search target' : recommendation.is_connected ? 'LinkedIn connection' : `${recommendation.confidence} confidence`}</span><h2>{recommendation.name}</h2><p className="muted">{recommendation.job_title} · {recommendation.company_name}</p></div></div>
-            <div className="recommendation-copy"><p><strong>Why this could help:</strong> {recommendation.connection_reason}</p><p><strong>Evidence to verify:</strong> {recommendation.evidence}</p></div>
-            <div className="recommendation-links"><a className="text-button" href={recommendation.profile_url} target="_blank" rel="noreferrer">{recommendation.is_search_target ? 'Open public search ↗' : recommendation.is_connected ? 'Search LinkedIn ↗' : 'Review profile ↗'}</a><a className="text-button" href={recommendation.source_url} target="_blank" rel="noreferrer">{recommendation.source_title} ↗</a></div>
-            <div className="card-actions">{recommendation.is_search_target ? <span className="label-hint">This is a search target, not a person record. Verify a specific person before adding a contact.</span> : <><button className="primary-button" onClick={() => void saveAndDraft(recommendation)} disabled={savingName !== null}>{savingName === recommendation.name ? 'Saving…' : 'Save and draft message'}</button><span className="label-hint">Saving is your approval. Verify the sources first.</span></>}</div>
-          </article>)}</div>
+          <div className="section-heading"><div><p className="eyebrow">Review before saving</p><h2>{resultHeading}</h2></div><span className="count-badge">{peopleCount} people · {searchPlanCount} plans</span></div>
+          <p className="muted result-note">{providerNote}</p>
+          <div className="recommendation-list">{recommendations.map((recommendation) => {
+            const isSearchPlan = Boolean(recommendation.is_search_target)
+            return <article className={'panel recommendation-card ' + (isSearchPlan ? 'search-plan-card' : 'verified-recommendation-card')} key={recommendation.name + '-' + recommendation.source_url}>
+              <div className="recommendation-heading"><div><span className={'confidence-badge confidence-' + recommendation.confidence}>{isSearchPlan ? 'Search plan' : recommendation.is_connected ? 'LinkedIn connection' : 'Publicly found'}</span><h2>{isSearchPlan ? recommendation.name.replace(/^Search plan:\s*/i, '') : recommendation.name}</h2><p className="muted">{recommendation.job_title} · {recommendation.company_name}</p></div></div>
+              <div className="recommendation-copy">
+                <p><strong>{isSearchPlan ? 'What to look for:' : 'Why this person:'}</strong> {recommendation.connection_reason}</p>
+                {recommendation.school && <p><strong>Shared school:</strong> {recommendation.school}</p>}
+                <p><strong>{isSearchPlan ? 'Verification:' : 'Evidence:'}</strong> {recommendation.evidence}</p>
+              </div>
+              <div className="recommendation-links"><a className="text-button" href={recommendation.profile_url} target="_blank" rel="noreferrer">{isSearchPlan ? 'Open targeted search ↗' : recommendation.is_connected ? 'Open LinkedIn search ↗' : 'Open public profile ↗'}</a><a className="text-button" href={recommendation.source_url} target="_blank" rel="noreferrer">{recommendation.source_title} ↗</a></div>
+              <div className="card-actions">{isSearchPlan ? <span className="label-hint">This is not a person record. Verify a specific person from the source before saving or drafting outreach.</span> : <><button className="primary-button" onClick={() => void saveAndDraft(recommendation)} disabled={savingName !== null}>{savingName === recommendation.name ? 'Saving…' : 'Save person & prepare draft'}</button><span className="label-hint">You approve the person before CareerConnect stores them.</span></>}</div>
+            </article>
+          })}</div>
         </section>}
-        {!hasResults && !isSearching && <section className="panel empty-state assistant-empty"><h2>{hasRun ? 'No additional recommendations' : 'No recommendations yet'}</h2><p className="muted">{hasRun ? 'CareerConnect saved this result and did not spend another AI request.' : 'Check the consent box and run the first search when you are ready.'}</p></section>}
+        {!hasResults && !isSearching && <section className="panel empty-state assistant-empty"><h2>{hasRun ? 'No verified people found' : 'No search run yet'}</h2><p className="muted">{hasRun ? 'CareerConnect did not find a person it could support with evidence. You can review a saved search plan or stop here.' : 'Run one focused public-source search when you are ready.'}</p></section>}
       </section>
     </main>
   )

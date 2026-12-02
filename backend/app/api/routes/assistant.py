@@ -60,6 +60,11 @@ def recommendation_response(
                 recommendation = Recommendation.model_validate(item)
             except (ValidationError, TypeError, ValueError):
                 continue
+            if recommendation.is_search_target:
+                if not recommendation.name.casefold().startswith("search plan:"):
+                    recommendation.name = f"Search plan: {recommendation.name}"
+                recommendation.job_title = "Unverified search plan"
+                recommendation.confidence = "low"
             key = (recommendation.name.casefold(), str(recommendation.profile_url))
             if key not in seen:
                 seen.add(key)

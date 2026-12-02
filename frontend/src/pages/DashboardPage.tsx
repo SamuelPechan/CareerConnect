@@ -38,12 +38,12 @@ export default function DashboardPage({ onNavigate }: DashboardPageProps) {
       <section className="dashboard-content workspace-home">
         <p className="eyebrow">Your workspace</p>
         <h1>Turn a job into a focused outreach plan.</h1>
-        <p className="muted">Welcome{profile?.major ? `, ${profile.major} student` : ''}. CareerConnect imports a job, finds public-web recommendations, prepares a thoughtful message, and keeps track of what happens next.</p>
+        <p className="muted">Welcome{profile?.major ? `, ${profile.major} student` : ''}. Follow one focused path from a job to a reviewed outreach message.</p>
         {error && <p className="error-message" role="alert">{error}</p>}
         <section className="workflow-steps" aria-label="CareerConnect workflow">
-          <article className="workflow-step"><span>1</span><div><strong>Add a job</strong><p>Paste the role details you want to explore.</p></div></article>
-          <article className="workflow-step"><span>2</span><div><strong>Review recommendations</strong><p>See a short public-web list with evidence and a reason for each suggestion.</p></div></article>
-          <article className="workflow-step"><span>3</span><div><strong>Reach out carefully</strong><p>Edit every draft yourself, then record the follow-up.</p></div></article>
+          <article className="workflow-step workflow-job"><span>1</span><div><strong>Add a job</strong><p>Capture or save the role.</p></div></article>
+          <article className="workflow-step workflow-research"><span>2</span><div><strong>Verify a person</strong><p>Review evidence before saving anyone.</p></div></article>
+          <article className="workflow-step workflow-outreach"><span>3</span><div><strong>Take the next step</strong><p>Copy, send, and track the follow-up.</p></div></article>
         </section>
         <section className="dashboard-callout panel"><div><p className="eyebrow">Recommended next step</p><h2>Start with a job posting.</h2><p className="muted">Paste one public job URL and let CareerConnect prepare a focused list of people to review.</p></div><button className="primary-button" onClick={() => onNavigate('/applications')}>Import a job</button></section>
         <section className="workspace-summary">
@@ -55,7 +55,7 @@ export default function DashboardPage({ onNavigate }: DashboardPageProps) {
           <div className="section-heading"><div><p className="eyebrow">Recent work</p><h2>Saved jobs</h2></div>{opportunities.length > 0 && <button className="text-button" onClick={() => onNavigate('/applications')}>View all</button>}</div>
           {opportunities.length === 0 ? <div className="empty-state panel"><h3>No jobs yet</h3><p className="muted">Import a role to start building a focused outreach plan.</p></div> : <div className="opportunity-list">{opportunities.map((opportunity) => <article className="opportunity-card" key={opportunity.id}><span className="card-status">{opportunity.status.replaceAll('_', ' ')}</span><strong>{opportunity.title}</strong><span>{opportunity.company_name}</span><div className="card-actions"><button className="secondary-button" onClick={() => onNavigate(`/recommendations/${opportunity.id}`)}>Find recommendations</button></div></article>)}</div>}
         </section>
-        <p className="privacy-note"><strong>Safety promise:</strong> CareerConnect uses only provider data you explicitly authorize, never stores external passwords, never uses sensitive traits for recommendations, and keeps message sending manual unless a provider-approved capability is separately enabled. You approve every saved person and every message.</p>
+        <p className="privacy-note"><strong>Safety:</strong> You approve every saved person and every message. CareerConnect never stores external passwords or sends outreach automatically.</p>
         <p className="muted signed-in-note">Signed in as {user?.email}.</p>
       </section>
     </main>

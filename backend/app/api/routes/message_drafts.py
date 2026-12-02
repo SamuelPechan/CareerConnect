@@ -26,15 +26,27 @@ def owned_opportunity(opportunity_id: UUID, user_id: UUID, db: DbSession) -> Job
     return opportunity
 
 
+def relationship_context(user: object, contact: Contact) -> str:
+    profile = getattr(user, "profile", None)
+    user_school = str(getattr(profile, "school", None) or "").strip()
+    contact_school = str(getattr(contact, "school", None) or "").strip()
+    if contact_school and user_school and contact_school.casefold() == user_school.casefold():
+        return f"We both attended {contact_school}"
+    if contact_school:
+        return f"I noticed your connection to {contact_school}"
+    reason = str(getattr(contact, "relationship_reason", None) or "").strip().rstrip(".")
+    return reason or "your experience in this area"
+
+
 def generate_content(message_type: str, user: object, contact: Contact, opportunity: JobOpportunity | None) -> tuple[str | None, str]:
     profile = getattr(user, "profile", None)
     school = getattr(profile, "school", None) or "my university"
     major = getattr(profile, "major", None) or "my field"
     role = opportunity.title if opportunity else "the work you do"
     company = opportunity.company_name if opportunity else contact.company_name
-    reason = contact.relationship_reason
+    relationship = relationship_context(user, contact)
     opening = f"I’m a {major} student at {school} exploring {role} at {company}."
-    context = f"I noticed we may have a connection through {reason.lower()}."
+    context = f"{relationship}."
     if message_type == "email":
         return (
             f"Learning about {company} and {role}",
@@ -48,7 +60,7 @@ def generate_content(message_type: str, user: object, contact: Contact, opportun
     if message_type == "thank_you":
         return (
             None,
-            f"Hi {contact.name},\n\nThank you for taking the time to speak with me about {company} and {role}. Your perspective on {reason.lower()} was especially helpful. I appreciate your advice and will keep you posted as I continue exploring this opportunity.\n\nBest,\n{getattr(user, 'email', 'Your name')}\n",
+            f"Hi {contact.name},\n\nThank you for taking the time to speak with me about {company} and {role}. Your perspective on {relationship.lower()} was especially helpful. I appreciate your advice and will keep you posted as I continue exploring this opportunity.\n\nBest,\n{getattr(user, 'email', 'Your name')}\n",
         )
     return (
         None,
@@ -77,6 +89,7 @@ def generate_message_draft(
     context = {
         "contact_name": contact.name,
         "relationship_reason": contact.relationship_reason,
+        "relationship_context": relationship_context(user, contact),
         "company_name": opportunity.company_name if opportunity else contact.company_name,
         "job_title": opportunity.title if opportunity else None,
         "interaction_count": len(interactions),
