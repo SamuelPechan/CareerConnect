@@ -96,7 +96,7 @@ export default function RecommendationsPage({ opportunityId, onNavigate }: Recom
         <div className="nav-actions">
           <button className="text-button" onClick={() => onNavigate('/applications')}>Jobs</button>
           <button className="text-button" onClick={() => onNavigate('/networking')}>Contacts</button>
-          <button className="text-button" onClick={() => onNavigate('/connections')}>Accounts</button>
+          <button className="text-button" onClick={() => onNavigate('/connections')}>Outreach</button>
         </div>
       </nav>
       <section className="page-content assistant-page">

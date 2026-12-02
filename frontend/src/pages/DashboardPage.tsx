@@ -31,7 +31,7 @@ export default function DashboardPage({ onNavigate }: DashboardPageProps) {
         <div className="nav-actions">
           <button className="text-button" onClick={() => onNavigate('/applications')}>Jobs</button>
           <button className="text-button" onClick={() => onNavigate('/networking')}>Contacts</button>
-          <button className="text-button" onClick={() => onNavigate('/connections')}>Accounts</button>
+          <button className="text-button" onClick={() => onNavigate('/connections')}>Outreach</button>
           <button className="text-button" onClick={() => void logout()}>Log out</button>
         </div>
       </nav>
