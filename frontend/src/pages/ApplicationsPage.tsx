@@ -28,6 +28,7 @@ export default function ApplicationsPage({ onNavigate }: ApplicationsPageProps) 
   const [isFillingManual, setIsFillingManual] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
   const [isSavingManual, setIsSavingManual] = useState(false)
+  const [deletingJobId, setDeletingJobId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   const loadOpportunities = async () => {
@@ -108,6 +109,20 @@ export default function ApplicationsPage({ onNavigate }: ApplicationsPageProps) 
     }
   }
 
+  const deleteJob = async (opportunity: Opportunity) => {
+    if (!token || !window.confirm(`Delete “${opportunity.title} at ${opportunity.company_name}”? This also removes its saved application history.`)) return
+    setDeletingJobId(opportunity.id)
+    try {
+      await api.deleteOpportunity(token, opportunity.id)
+      setOpportunities((current) => current.filter((item) => item.id !== opportunity.id))
+      setError(null)
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Unable to delete this job.')
+    } finally {
+      setDeletingJobId(null)
+    }
+  }
+
   const saveImportedJob = async (findRecommendations = false) => {
     if (!token || !preview) return
     setIsSaving(true)
@@ -181,7 +196,7 @@ export default function ApplicationsPage({ onNavigate }: ApplicationsPageProps) 
         {preview && <section className="panel import-preview-card"><div className="section-heading"><div><p className="eyebrow">Review before saving</p><h2>{preview.title}</h2><p className="muted">{preview.company_name}{preview.location ? ` · ${preview.location}` : ''} · {preview.source_platform}</p></div><button type="button" className="text-button" onClick={() => setPreview(null)}>Discard</button></div><p className="preview-description">{preview.description || 'No public description was available.'}</p><div className="card-actions"><button type="button" className="primary-button" onClick={() => void saveImportedJob(false)} disabled={isSaving}>{isSaving ? 'Saving job…' : 'Save job'}</button><button type="button" className="secondary-button" onClick={() => void saveImportedJob(true)} disabled={isSaving}>Save and find recommendations</button><a className="text-button" href={preview.job_url} target="_blank" rel="noreferrer">Open original posting ↗</a></div></section>}
         <section>
           <div className="section-heading"><div><p className="eyebrow">Your workspace</p><h2>Saved jobs</h2></div><span className="count-badge">{opportunities.length}</span></div>
-          {isLoading ? <p className="muted">Loading jobs…</p> : opportunities.length === 0 ? <div className="empty-state panel"><h3>No jobs yet</h3><p className="muted">Search online and capture a posting, or enter one manually above, to start.</p></div> : <div className="opportunity-list">{opportunities.map((opportunity) => <article className="opportunity-card" key={opportunity.id}><span className="card-status">{opportunity.status.replaceAll('_', ' ')}</span><strong>{opportunity.title}</strong><span>{opportunity.company_name}{opportunity.location ? ` · ${opportunity.location}` : ''}</span><small>{opportunity.source_platform || 'Source not added'}</small><div className="card-actions"><button className="secondary-button" onClick={() => onNavigate(`/recommendations/${opportunity.id}`)}>Find recommendations</button>{opportunity.job_url && <a className="text-button" href={opportunity.job_url} target="_blank" rel="noreferrer">Open posting ↗</a>}</div></article>)}</div>}
+          {isLoading ? <p className="muted">Loading jobs…</p> : opportunities.length === 0 ? <div className="empty-state panel"><h3>No jobs yet</h3><p className="muted">Search online and capture a posting, or enter one manually above, to start.</p></div> : <div className="opportunity-list">{opportunities.map((opportunity) => <article className="opportunity-card" key={opportunity.id}><span className="card-status">{opportunity.status.replaceAll('_', ' ')}</span><strong>{opportunity.title}</strong><span>{opportunity.company_name}{opportunity.location ? ` · ${opportunity.location}` : ''}</span><small>{opportunity.source_platform || 'Source not added'}</small><div className="card-actions"><button className="secondary-button" onClick={() => onNavigate(`/recommendations/${opportunity.id}`)}>Find recommendations</button>{opportunity.job_url && <a className="text-button" href={opportunity.job_url} target="_blank" rel="noreferrer">View posting ↗</a>}<button className="secondary-button danger-button" onClick={() => void deleteJob(opportunity)} disabled={deletingJobId === opportunity.id}>{deletingJobId === opportunity.id ? 'Deleting…' : 'Delete job'}</button></div></article>)}</div>}
         </section>
       </section>
     </main>

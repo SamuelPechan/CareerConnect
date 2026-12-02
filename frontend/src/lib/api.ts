@@ -350,6 +350,8 @@ export const api = {
   listContacts: (token: string, params: URLSearchParams = new URLSearchParams()) =>
     request<Contact[]>(`/contacts?${params.toString()}`, {}, token),
   getContact: (token: string, id: string) => request<Contact>(`/contacts/${id}`, {}, token),
+  deleteContact: (token: string, id: string) =>
+    request<void>(`/contacts/${id}`, { method: 'DELETE' }, token),
   connectContact: (token: string, contactId: string, applicationId: string) =>
     request(`/contacts/${contactId}/applications/${applicationId}`, { method: 'POST' }, token),
   listInteractions: (token: string, contactId: string) =>
@@ -366,6 +368,8 @@ export const api = {
     request<MessageDraft>('/message-drafts/generate', { method: 'POST', body: JSON.stringify(draft) }, token),
   listMessageDrafts: (token: string, params: URLSearchParams = new URLSearchParams()) =>
     request<MessageDraft[]>(`/message-drafts?${params.toString()}`, {}, token),
+  deleteMessageDraft: (token: string, id: string) =>
+    request<void>(`/message-drafts/${id}`, { method: 'DELETE' }, token),
   updateMessageDraft: (token: string, id: string, draft: { subject?: string; body?: string; status?: string }) =>
     request<MessageDraft>(`/message-drafts/${id}`, { method: 'PATCH', body: JSON.stringify(draft) }, token),
 }

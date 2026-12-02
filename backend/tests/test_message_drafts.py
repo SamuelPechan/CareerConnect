@@ -21,8 +21,10 @@ def test_generated_linkedin_draft_uses_reviewed_context() -> None:
     assert "Taylor Recruiter" in body
     assert "State University" in body
     assert "Software Engineer Intern" in body
-    assert "university alumni" in body.lower()
+    assert "university connection" in body.lower()
     assert "review" not in body.lower()
+    assert "captured" not in body.lower()
+    assert "student@example.com" not in body
 
 
 def test_generated_draft_names_a_verified_shared_school() -> None:

@@ -65,7 +65,7 @@ export default function CapturePage({ onNavigate }: CapturePageProps) {
     job_title: '',
     company_name: inferredCompany,
     school: '',
-    relationship_reason: 'Captured from a public page; verify this relationship before outreach.',
+    relationship_reason: '',
     source_platform: seed.platform,
     profile_url: seed.url,
     notes: seed.description,
@@ -139,7 +139,7 @@ export default function CapturePage({ onNavigate }: CapturePageProps) {
             </> : <>
               <div className="form-grid"><label>Name<input required value={contact.name} onChange={(event) => setContact({ ...contact, name: event.target.value })} /></label><label>Role <span className="label-hint">optional</span><input value={contact.job_title || ''} onChange={(event) => setContact({ ...contact, job_title: event.target.value })} /></label><label>Company<input required value={contact.company_name} onChange={(event) => setContact({ ...contact, company_name: event.target.value })} /></label><label>School <span className="label-hint">optional</span><input value={contact.school || ''} onChange={(event) => setContact({ ...contact, school: event.target.value })} placeholder="e.g. Cal Poly Pomona" /></label><label>Source platform<input value={contact.source_platform} onChange={(event) => setContact({ ...contact, source_platform: event.target.value })} /></label></div>
               <label>Public profile URL <span className="label-hint">optional</span><input type="url" value={contact.profile_url || ''} onChange={(event) => setContact({ ...contact, profile_url: event.target.value })} /></label>
-              <label>Why is this person relevant?<textarea required value={contact.relationship_reason} onChange={(event) => setContact({ ...contact, relationship_reason: event.target.value })} /></label>
+              <label>Why is this person relevant?<textarea required value={contact.relationship_reason} onChange={(event) => setContact({ ...contact, relationship_reason: event.target.value })} placeholder="e.g. We both attended Cal Poly Pomona" /></label>
               <label>Review notes <span className="label-hint">optional</span><textarea value={contact.notes || ''} onChange={(event) => setContact({ ...contact, notes: event.target.value })} /></label>
               <button className="primary-button" type="submit" disabled={isSaving}>{isSaving ? 'Saving person…' : 'Save person and prepare a draft'}</button>
             </>}

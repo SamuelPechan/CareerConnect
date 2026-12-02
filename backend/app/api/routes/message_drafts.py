@@ -47,36 +47,50 @@ def relationship_context(user: object, contact: Contact) -> str:
     if contact_school:
         return f"I noticed your connection to {contact_school}"
     reason = str(getattr(contact, "relationship_reason", None) or "").strip().rstrip(".")
-    return reason or "your experience in this area"
+    normalized_reason = reason.casefold()
+    if any(
+        phrase in normalized_reason
+        for phrase in (
+            "captured from a public page",
+            "verify this relationship",
+            "review before outreach",
+            "verified public profile",
+        )
+    ):
+        return ""
+    if normalized_reason in {"alumni", "university alumni", "shared school", "professional connection"}:
+        return "We share a university connection"
+    return reason
 
 
 def generate_content(message_type: str, user: object, contact: Contact, opportunity: JobOpportunity | None) -> tuple[str | None, str]:
     profile = getattr(user, "profile", None)
     school = getattr(profile, "school", None) or "my university"
-    major = getattr(profile, "major", None) or "my field"
-    role = opportunity.title if opportunity else "the work you do"
+    major = getattr(profile, "major", None) or "student"
+    role = opportunity.title if opportunity else contact.job_title or "your work"
     company = opportunity.company_name if opportunity else contact.company_name
     relationship = relationship_context(user, contact)
-    opening = f"I’m a {major} student at {school} exploring {role} at {company}."
-    context = f"{relationship}."
+    opening = f"I’m a {major} student at {school} interested in {role} at {company}."
+    context = f"{relationship}." if relationship else ""
+    relationship_paragraph = f"\n\n{context}" if context else ""
     if message_type == "email":
         return (
-            f"Learning about {company} and {role}",
-            f"Hi {contact.name},\n\n{opening} {context}\n\nWould you be open to a brief conversation about your experience and any advice you would share with someone exploring this path? I’m happy to work around your schedule.\n\nThank you,\n{getattr(user, 'email', 'Your name')}\n",
+            f"Question about {role} at {company}",
+            f"Hi {contact.name},\n\n{opening}{relationship_paragraph}\n\nI’d love to learn about your experience and any advice you would share with someone exploring this path. Would you be open to a brief conversation? I’m happy to work around your schedule.\n\nBest,\n{getattr(user, 'email', '')}\n",
         )
     if message_type == "informational_interview":
         return (
             None,
-            f"Hi {contact.name},\n\n{opening} {context}\n\nI’d appreciate the chance to ask a few questions about your experience. Would you be open to a brief informational conversation?\n\nBest,\n{getattr(user, 'email', 'Your name')}\n",
+            f"Hi {contact.name},\n\n{opening}{relationship_paragraph}\n\nI’d appreciate the chance to ask a few questions about your experience. Would you be open to a brief informational conversation?\n\nBest,\n{getattr(user, 'email', '')}\n",
         )
     if message_type == "thank_you":
         return (
             None,
-            f"Hi {contact.name},\n\nThank you for taking the time to speak with me about {company} and {role}. Your perspective on {relationship.lower()} was especially helpful. I appreciate your advice and will keep you posted as I continue exploring this opportunity.\n\nBest,\n{getattr(user, 'email', 'Your name')}\n",
+            f"Hi {contact.name},\n\nThank you for taking the time to speak with me about {company} and {role}. Your perspective was especially helpful, and I appreciate the advice. I’ll keep you posted as I continue exploring this opportunity.\n\nBest,\n{getattr(user, 'email', '')}\n",
         )
     return (
         None,
-        f"Hi {contact.name},\n\n{opening} {context}\n\nI’d love to learn more about your experience at {company}. Would you be open to connecting?\n\nBest,\n{getattr(user, 'email', 'Your name')}\n",
+        f"Hi {contact.name},\n\n{opening}{relationship_paragraph}\n\nI came across your profile while learning about {company} and would love to hear about your experience there. Would you be open to connecting?",
     )
 
 

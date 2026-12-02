@@ -8,6 +8,7 @@ export default function AuthPage({ mode, onNavigate }: AuthPageProps) {
   const { login, register, error } = useAuth()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [rememberSession, setRememberSession] = useState(true)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
 
@@ -16,8 +17,8 @@ export default function AuthPage({ mode, onNavigate }: AuthPageProps) {
     setFormError(null)
     setIsSubmitting(true)
     try {
-      if (mode === 'login') await login(email, password)
-      else await register(email, password)
+      if (mode === 'login') await login(email, password, rememberSession)
+      else await register(email, password, rememberSession)
     } catch (caught) {
       setFormError(caught instanceof Error ? caught.message : 'Please check your information.')
     } finally {
@@ -38,6 +39,7 @@ export default function AuthPage({ mode, onNavigate }: AuthPageProps) {
           <label>Email<input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required autoComplete="email" /></label>
           <label>Password<input type="password" value={password} onChange={(event) => setPassword(event.target.value)} required minLength={8} autoComplete={isRegister ? 'new-password' : 'current-password'} /></label>
           <p className="form-hint">Use at least 8 characters.</p>
+          <label className="remember-row"><input type="checkbox" checked={rememberSession} onChange={(event) => setRememberSession(event.target.checked)} /><span><strong>Stay signed in on this device</strong><small>Only use this on a private device.</small></span></label>
           {(formError || error) && <p className="error-message" role="alert">{formError || error}</p>}
           <button className="primary-button" disabled={isSubmitting}>{isSubmitting ? 'Please wait…' : isRegister ? 'Create account' : 'Log in'}</button>
         </form>

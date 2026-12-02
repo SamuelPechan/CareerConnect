@@ -27,12 +27,12 @@ const externalLinkLabel = (value: string) => {
   try {
     const parsed = new URL(value)
     if ((parsed.hostname.includes('google.') || parsed.hostname.includes('bing.')) && parsed.pathname.includes('search')) {
-      return 'Open public search ↗'
+      return 'View search results ↗'
     }
   } catch {
-    return 'Open source ↗'
+    return 'View public page ↗'
   }
-  return 'Open profile ↗'
+  return 'View public profile ↗'
 }
 
 export default function ConnectionsPage({ onNavigate }: ConnectionsPageProps) {
@@ -144,6 +144,21 @@ export default function ConnectionsPage({ onNavigate }: ConnectionsPageProps) {
     }
   }
 
+  const deleteDraft = async (draft: MessageDraft) => {
+    if (!token || !window.confirm('Delete this message draft? This cannot be undone.')) return
+    setWorkingDraftId(draft.id)
+    try {
+      await api.deleteMessageDraft(token, draft.id)
+      setDrafts((current) => current.filter((item) => item.id !== draft.id))
+      setNotice('Draft deleted.')
+      setError(null)
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Unable to delete this draft.')
+    } finally {
+      setWorkingDraftId(null)
+    }
+  }
+
   const copyDraft = async (draft: MessageDraft) => {
     if (!token) return
     setWorkingDraftId(draft.id)
@@ -241,7 +256,7 @@ export default function ConnectionsPage({ onNavigate }: ConnectionsPageProps) {
                       <small className="label-hint">Updated {formatDate(draft.updated_at)}</small>
                     </div>
                     <div className="outreach-actions">
-                      {isUnverified ? <><a className="secondary-button outreach-link" href={contact?.profile_url || '#'} target="_blank" rel="noreferrer">{contact?.profile_url ? externalLinkLabel(contact.profile_url) : 'Review source'}</a><button className="text-button danger-button" onClick={() => void updateDraftStatus(draft, 'archived', 'Unverified search-plan draft archived.')}>Archive</button></> : <><button className="primary-button" onClick={() => onNavigate(`/message-drafts/${draft.contact_id}`)}>Review draft</button>{contact?.profile_url && <button className="primary-button" onClick={() => void handoffDraft(draft)} disabled={isDraftWorking}>{isDraftWorking ? 'Working…' : 'Copy & open'}</button>}{contact?.profile_url && <a className="secondary-button outreach-link" href={contact.profile_url} target="_blank" rel="noreferrer">{externalLinkLabel(contact.profile_url)}</a>}<button className="secondary-button" onClick={() => void copyDraft(draft)} disabled={isDraftWorking}>{isDraftWorking ? 'Working…' : 'Copy message'}</button>{draft.status !== 'sent' && <button className="text-button" onClick={() => void updateDraftStatus(draft, 'sent', 'Marked as sent. Add an interaction or follow-up when you hear back.')} disabled={isDraftWorking}>Mark as sent</button>}</>}
+                      {isUnverified ? <><a className="secondary-button outreach-link" href={contact?.profile_url || '#'} target="_blank" rel="noreferrer">{contact?.profile_url ? externalLinkLabel(contact.profile_url) : 'Review saved source'}</a><details className="draft-actions-menu"><summary>More actions</summary><div className="draft-actions-menu-content"><button type="button" className="secondary-button" onClick={() => void updateDraftStatus(draft, 'archived', 'Unverified search-plan draft archived.')}>Archive draft</button><button type="button" className="secondary-button danger-button" onClick={() => void deleteDraft(draft)} disabled={isDraftWorking}>Delete draft</button></div></details></> : <><button type="button" className="primary-button" onClick={() => onNavigate(`/message-drafts/${draft.contact_id}`)}>Review draft</button>{contact?.profile_url && <button type="button" className="secondary-button" onClick={() => void handoffDraft(draft)} disabled={isDraftWorking}>{isDraftWorking ? 'Working…' : 'Copy & open profile'}</button>}{contact?.profile_url && <a className="secondary-button outreach-link" href={contact.profile_url} target="_blank" rel="noreferrer">{externalLinkLabel(contact.profile_url)}</a>}<button type="button" className="secondary-button" onClick={() => void copyDraft(draft)} disabled={isDraftWorking}>{isDraftWorking ? 'Working…' : 'Copy message'}</button><details className="draft-actions-menu"><summary>More actions</summary><div className="draft-actions-menu-content">{draft.status !== 'sent' && <button type="button" className="secondary-button" onClick={() => void updateDraftStatus(draft, 'sent', 'Marked as sent. Add an interaction or follow-up when you hear back.')} disabled={isDraftWorking}>Mark sent manually</button>}<button type="button" className="secondary-button" onClick={() => void updateDraftStatus(draft, 'archived', 'Draft archived.')}>Archive draft</button><button type="button" className="secondary-button danger-button" onClick={() => void deleteDraft(draft)} disabled={isDraftWorking}>Delete draft</button></div></details></>}
                     </div>
                   </article>
                 )
