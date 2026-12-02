@@ -20,11 +20,12 @@ The baseline intentionally keeps the user in control. It never asks for external
 The public workflow is:
 
 1. Create an account and add a small professional profile context.
-2. Paste a public job posting URL and review the imported metadata.
+2. Search online for a job and use the Chrome Capture extension on the exact posting, or enter the job details manually.
 3. If the AI provider is configured, approve a recommendation search; reopening the same job reuses its saved run.
-4. Review each evidence link and save only a person you choose to contact.
-5. Generate, edit, approve, copy, and manually send a message.
-6. Record the interaction and schedule a follow-up.
+4. Open a targeted public search for a person and use Capture as person on the exact profile, or save a named person returned with evidence.
+5. Review each evidence link and save only a person you choose to contact.
+6. Generate, edit, approve, copy, and manually send a message.
+7. Record the interaction and schedule a follow-up.
 
 ## Current implementation
 
@@ -116,11 +117,12 @@ Frontend deployment:
 One-click capture:
 
 - `extension/` contains a local Manifest V3 Chrome/Edge extension for the class demo.
+- Search online first, then use Capture as job on an exact public posting or Capture as person on an exact public profile.
 - The extension reads only basic metadata from the active page after the user clicks it, then opens `/capture` for a user review step.
 - The capture page can save the page as a job or a verified contact. It never receives passwords, cookies, inboxes, connection lists, or background-page data.
 - The Outreach page provides a safe platform handoff: copy a reviewed draft and open the saved public source. The user still reviews and sends the message on the external platform.
 
-After both services are deployed, verify the health endpoint, register a test account, complete onboarding, import a public job URL, and confirm that recommendations, Networking, reminders, and message drafts can reach the production API. Never commit `.env`, production secrets, private resumes, or database credentials.
+After both services are deployed, verify the health endpoint, register a test account, complete onboarding, capture or manually enter a job, and confirm that recommendations, Networking, reminders, and message drafts can reach the production API. Never commit `.env`, production secrets, private resumes, or database credentials.
 
 ### Authentication and onboarding API
 

@@ -1,18 +1,32 @@
 import { FormEvent, useEffect, useState } from 'react'
 
 import { useAuth } from '../auth/AuthContext'
-import { api, type Opportunity, type OpportunityImportPreview } from '../lib/api'
+import { api, type Opportunity, type OpportunityCreate, type OpportunityImportPreview } from '../lib/api'
 
 type ApplicationsPageProps = { onNavigate: (path: string) => void }
+type JobEntryMode = 'capture' | 'manual'
+
+const emptyManualJob: OpportunityCreate = {
+  title: '',
+  company_name: '',
+  location: '',
+  job_url: '',
+  source_platform: 'Manual entry',
+  description: '',
+  status: 'saved',
+}
 
 export default function ApplicationsPage({ onNavigate }: ApplicationsPageProps) {
   const { token } = useAuth()
   const [opportunities, setOpportunities] = useState<Opportunity[]>([])
   const [jobUrl, setJobUrl] = useState('')
+  const [entryMode, setEntryMode] = useState<JobEntryMode>('capture')
+  const [manualJob, setManualJob] = useState<OpportunityCreate>(emptyManualJob)
   const [preview, setPreview] = useState<OpportunityImportPreview | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [isImporting, setIsImporting] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
+  const [isSavingManual, setIsSavingManual] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const loadOpportunities = async () => {
@@ -44,6 +58,30 @@ export default function ApplicationsPage({ onNavigate }: ApplicationsPageProps) 
       setPreview(null)
     } finally {
       setIsImporting(false)
+    }
+  }
+
+  const saveManualJob = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (!token || !manualJob.title.trim() || !manualJob.company_name.trim()) return
+    setIsSavingManual(true)
+    try {
+      await api.createOpportunity(token, {
+        ...manualJob,
+        title: manualJob.title.trim(),
+        company_name: manualJob.company_name.trim(),
+        location: manualJob.location?.trim() || undefined,
+        job_url: manualJob.job_url?.trim() || undefined,
+        source_platform: manualJob.source_platform?.trim() || 'Manual entry',
+        description: manualJob.description?.trim() || undefined,
+      })
+      setManualJob(emptyManualJob)
+      await loadOpportunities()
+      setError(null)
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Unable to save this job.')
+    } finally {
+      setIsSavingManual(false)
     }
   }
 
@@ -89,16 +127,33 @@ export default function ApplicationsPage({ onNavigate }: ApplicationsPageProps) 
           </div>
         </div>
         {error && <p className="error-message" role="alert">{error}</p>}
-        <form onSubmit={importJob} className="opportunity-form panel quick-start-card jobs-panel">
-          <div className="section-heading"><div><p className="eyebrow">Capture</p><h2>Paste a public job URL</h2></div></div>
-          <label>Public job URL<input required type="url" value={jobUrl} onChange={(event) => setJobUrl(event.target.value)} placeholder="https://www.linkedin.com/jobs/view/..." /></label>
-          <p className="privacy-note"><strong>Public links only.</strong> CareerConnect does not use cookies or private messages.</p>
-          <button className="primary-button" disabled={isImporting}>{isImporting ? 'Reading public job details…' : 'Preview job'}</button>
-        </form>
+        <section className="panel quick-start-card jobs-panel">
+          <div className="section-heading"><div><p className="eyebrow">Start with a job</p><h2>{entryMode === 'capture' ? 'Search online, then capture the posting' : 'Enter the job details here'}</h2></div></div>
+          <div className="capture-kind-switch" role="group" aria-label="How should CareerConnect add this job?">
+            <button type="button" className={entryMode === 'capture' ? 'capture-kind active' : 'capture-kind'} onClick={() => setEntryMode('capture')}>Capture from web</button>
+            <button type="button" className={entryMode === 'manual' ? 'capture-kind active' : 'capture-kind'} onClick={() => setEntryMode('manual')}>Enter manually</button>
+          </div>
+          {entryMode === 'capture' ? <>
+            <p className="capture-guide-copy"><strong>Recommended:</strong> Search LinkedIn, Indeed, or a company careers page. Open the exact public posting, click CareerConnect Capture, choose <strong>Capture as job</strong>, and review it here.</p>
+            <form onSubmit={importJob} className="opportunity-form">
+              <label>Public job URL<input required type="url" value={jobUrl} onChange={(event) => setJobUrl(event.target.value)} placeholder="https://www.linkedin.com/jobs/view/..." /></label>
+              <p className="privacy-note"><strong>Public links only.</strong> CareerConnect does not use cookies or private messages.</p>
+              <button className="primary-button" disabled={isImporting}>{isImporting ? 'Reading public job details…' : 'Preview job'}</button>
+            </form>
+          </> : <>
+            <p className="capture-guide-copy">Use this if you already know the details or the site blocks import. Manual entry stays local to your CareerConnect workspace and does not use AI.</p>
+            <form onSubmit={saveManualJob} className="opportunity-form">
+              <div className="form-grid"><label>Job title<input required value={manualJob.title} onChange={(event) => setManualJob({ ...manualJob, title: event.target.value })} placeholder="Software Engineer" /></label><label>Company<input required value={manualJob.company_name} onChange={(event) => setManualJob({ ...manualJob, company_name: event.target.value })} placeholder="Company name" /></label><label>Location <span className="label-hint">optional</span><input value={manualJob.location || ''} onChange={(event) => setManualJob({ ...manualJob, location: event.target.value })} placeholder="Remote or city" /></label><label>Source <span className="label-hint">optional</span><input value={manualJob.source_platform || ''} onChange={(event) => setManualJob({ ...manualJob, source_platform: event.target.value })} placeholder="LinkedIn, Indeed, company site" /></label></div>
+              <label>Public job URL <span className="label-hint">optional</span><input type="url" value={manualJob.job_url || ''} onChange={(event) => setManualJob({ ...manualJob, job_url: event.target.value })} placeholder="https://…" /></label>
+              <label>Description <span className="label-hint">optional</span><textarea value={manualJob.description || ''} onChange={(event) => setManualJob({ ...manualJob, description: event.target.value })} placeholder="Paste a short public description if useful." /></label>
+              <button className="primary-button" disabled={isSavingManual}>{isSavingManual ? 'Saving job…' : 'Save job'}</button>
+            </form>
+          </>}
+        </section>
         {preview && <section className="panel import-preview-card"><div className="section-heading"><div><p className="eyebrow">Review before saving</p><h2>{preview.title}</h2><p className="muted">{preview.company_name}{preview.location ? ` · ${preview.location}` : ''} · {preview.source_platform}</p></div><button type="button" className="text-button" onClick={() => setPreview(null)}>Discard</button></div><p className="preview-description">{preview.description || 'No public description was available.'}</p><div className="card-actions"><button type="button" className="primary-button" onClick={() => void saveImportedJob(false)} disabled={isSaving}>{isSaving ? 'Saving job…' : 'Save job'}</button><button type="button" className="secondary-button" onClick={() => void saveImportedJob(true)} disabled={isSaving}>Save and find recommendations</button><a className="text-button" href={preview.job_url} target="_blank" rel="noreferrer">Open original posting ↗</a></div></section>}
         <section>
           <div className="section-heading"><div><p className="eyebrow">Your workspace</p><h2>Saved jobs</h2></div><span className="count-badge">{opportunities.length}</span></div>
-          {isLoading ? <p className="muted">Loading jobs…</p> : opportunities.length === 0 ? <div className="empty-state panel"><h3>No jobs yet</h3><p className="muted">Import one public posting above to start.</p></div> : <div className="opportunity-list">{opportunities.map((opportunity) => <article className="opportunity-card" key={opportunity.id}><span className="card-status">{opportunity.status.replaceAll('_', ' ')}</span><strong>{opportunity.title}</strong><span>{opportunity.company_name}{opportunity.location ? ` · ${opportunity.location}` : ''}</span><small>{opportunity.source_platform || 'Source not added'}</small><div className="card-actions"><button className="secondary-button" onClick={() => onNavigate(`/recommendations/${opportunity.id}`)}>Find recommendations</button>{opportunity.job_url && <a className="text-button" href={opportunity.job_url} target="_blank" rel="noreferrer">Open posting ↗</a>}</div></article>)}</div>}
+          {isLoading ? <p className="muted">Loading jobs…</p> : opportunities.length === 0 ? <div className="empty-state panel"><h3>No jobs yet</h3><p className="muted">Search online and capture a posting, or enter one manually above, to start.</p></div> : <div className="opportunity-list">{opportunities.map((opportunity) => <article className="opportunity-card" key={opportunity.id}><span className="card-status">{opportunity.status.replaceAll('_', ' ')}</span><strong>{opportunity.title}</strong><span>{opportunity.company_name}{opportunity.location ? ` · ${opportunity.location}` : ''}</span><small>{opportunity.source_platform || 'Source not added'}</small><div className="card-actions"><button className="secondary-button" onClick={() => onNavigate(`/recommendations/${opportunity.id}`)}>Find recommendations</button>{opportunity.job_url && <a className="text-button" href={opportunity.job_url} target="_blank" rel="noreferrer">Open posting ↗</a>}</div></article>)}</div>}
         </section>
       </section>
     </main>

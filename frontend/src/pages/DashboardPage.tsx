@@ -41,11 +41,11 @@ export default function DashboardPage({ onNavigate }: DashboardPageProps) {
         <p className="muted">Welcome{profile?.major ? `, ${profile.major} student` : ''}. Follow one focused path from a job to a reviewed outreach message.</p>
         {error && <p className="error-message" role="alert">{error}</p>}
         <section className="workflow-steps" aria-label="CareerConnect workflow">
-          <article className="workflow-step workflow-job"><span>1</span><div><strong>Add a job</strong><p>Capture or save the role.</p></div></article>
-          <article className="workflow-step workflow-research"><span>2</span><div><strong>Verify a person</strong><p>Review evidence before saving anyone.</p></div></article>
+          <article className="workflow-step workflow-job"><span>1</span><div><strong>Search and capture a job</strong><p>Use the Chrome button, or enter it manually.</p></div></article>
+          <article className="workflow-step workflow-research"><span>2</span><div><strong>Search and capture a person</strong><p>Open a targeted profile and verify it first.</p></div></article>
           <article className="workflow-step workflow-outreach"><span>3</span><div><strong>Take the next step</strong><p>Copy, send, and track the follow-up.</p></div></article>
         </section>
-        <section className="dashboard-callout panel"><div><p className="eyebrow">Recommended next step</p><h2>Start with a job posting.</h2><p className="muted">Paste one public job URL and let CareerConnect prepare a focused list of people to review.</p></div><button className="primary-button" onClick={() => onNavigate('/applications')}>Import a job</button></section>
+        <section className="dashboard-callout panel"><div><p className="eyebrow">Recommended next step</p><h2>Start with a job posting.</h2><p className="muted">Search online, open the exact posting, and click CareerConnect Capture. You can also enter the job details manually.</p></div><button className="primary-button" onClick={() => onNavigate('/applications')}>Add a job</button></section>
         <section className="workspace-summary">
           <article className="metric-card"><span>Saved jobs</span><strong>{summary?.total_saved_opportunities ?? '—'}</strong><small>Roles in your workspace</small></article>
           <article className="metric-card"><span>People saved</span><strong>{summary?.total_contacts ?? '—'}</strong><small>Reviewed relationship candidates</small></article>
@@ -53,7 +53,7 @@ export default function DashboardPage({ onNavigate }: DashboardPageProps) {
         </section>
         <section>
           <div className="section-heading"><div><p className="eyebrow">Recent work</p><h2>Saved jobs</h2></div>{opportunities.length > 0 && <button className="text-button" onClick={() => onNavigate('/applications')}>View all</button>}</div>
-          {opportunities.length === 0 ? <div className="empty-state panel"><h3>No jobs yet</h3><p className="muted">Import a role to start building a focused outreach plan.</p></div> : <div className="opportunity-list">{opportunities.map((opportunity) => <article className="opportunity-card" key={opportunity.id}><span className="card-status">{opportunity.status.replaceAll('_', ' ')}</span><strong>{opportunity.title}</strong><span>{opportunity.company_name}</span><div className="card-actions"><button className="secondary-button" onClick={() => onNavigate(`/recommendations/${opportunity.id}`)}>Find recommendations</button></div></article>)}</div>}
+          {opportunities.length === 0 ? <div className="empty-state panel"><h3>No jobs yet</h3><p className="muted">Search online and capture a posting, or enter one manually, to start.</p></div> : <div className="opportunity-list">{opportunities.map((opportunity) => <article className="opportunity-card" key={opportunity.id}><span className="card-status">{opportunity.status.replaceAll('_', ' ')}</span><strong>{opportunity.title}</strong><span>{opportunity.company_name}</span><div className="card-actions"><button className="secondary-button" onClick={() => onNavigate(`/recommendations/${opportunity.id}`)}>Find recommendations</button></div></article>)}</div>}
         </section>
         <p className="privacy-note"><strong>Safety:</strong> You approve every saved person and every message. CareerConnect never stores external passwords or sends outreach automatically.</p>
         <p className="muted signed-in-note">Signed in as {user?.email}.</p>

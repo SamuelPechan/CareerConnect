@@ -118,6 +118,7 @@ export default function CapturePage({ onNavigate }: CapturePageProps) {
       </nav>
       <section className="page-content capture-page">
         <div className="page-heading"><div><p className="eyebrow">One-click capture</p><h1>Review this page before saving it.</h1><p className="muted">CareerConnect received basic metadata from the page you chose. It did not receive your password, cookies, inbox, or connection list.</p></div></div>
+        <p className="capture-guide-copy"><strong>{kind === 'contact' ? 'Person workflow:' : 'Job workflow:'}</strong> Search online first, open the exact public page, and use the Chrome capture button. Edit the captured fields here before saving.</p>
         {error && <p className="error-message" role="alert">{error}</p>}
         <section className="panel capture-source-card">
           <div><p className="eyebrow">Captured source</p><h2>{seed.title || seed.heading || 'Current page'}</h2><p className="muted">{seed.platform} · {seed.url || 'No URL supplied'}</p></div>

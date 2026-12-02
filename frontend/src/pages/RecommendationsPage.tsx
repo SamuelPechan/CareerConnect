@@ -92,6 +92,7 @@ export default function RecommendationsPage({ opportunityId, onNavigate }: Recom
   const searchPlanCount = recommendations.filter((recommendation) => recommendation.is_search_target).length
   const peopleCount = recommendations.length - searchPlanCount
   const resultHeading = peopleCount > 0 ? 'People to verify' : 'Search plans to complete'
+  const showCaptureGuidance = searchPlanCount > 0 || (hasRun && !hasResults)
 
   return (
     <main className="dashboard-shell">
@@ -118,6 +119,7 @@ export default function RecommendationsPage({ opportunityId, onNavigate }: Recom
           <p className="privacy-note compact-note"><strong>Privacy:</strong> only the job and limited professional context are used. Passwords, private messages, resumes, and sensitive traits are excluded.</p>
           {(!hasRun || canFindMore) && <div className="research-action"><label className="consent-row"><input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />I understand this will search public professional information.</label><button className="primary-button" onClick={() => void findRecommendations()} disabled={!consent || isSearching}>{isSearching ? 'Searching public sources…' : hasRun ? 'Find more people' : 'Find people'}</button></div>}
         </section>}
+        {showCaptureGuidance && <section className="panel capture-guide recommendation-capture-guide"><p className="eyebrow">Best next step</p><h2>Find a specific person, then capture them</h2><p className="muted">Open one of the targeted searches below, choose a real public profile, and click CareerConnect Capture → <strong>Capture as person</strong>. Review their current company, role, school, and why they are relevant before saving. The verified person will appear in Contacts and can receive a draft.</p></section>}
         {hasResults && <section>
           <div className="section-heading"><div><p className="eyebrow">Review before saving</p><h2>{resultHeading}</h2></div><span className="count-badge">{peopleCount} people · {searchPlanCount} plans</span></div>
           <p className="muted result-note">{providerNote}</p>
@@ -131,7 +133,7 @@ export default function RecommendationsPage({ opportunityId, onNavigate }: Recom
                 <p><strong>{isSearchPlan ? 'Verification:' : 'Evidence:'}</strong> {recommendation.evidence}</p>
               </div>
               <div className="recommendation-links"><a className="text-button" href={recommendation.profile_url} target="_blank" rel="noreferrer">{isSearchPlan ? 'Open targeted search ↗' : recommendation.is_connected ? 'Open LinkedIn search ↗' : 'Open public profile ↗'}</a><a className="text-button" href={recommendation.source_url} target="_blank" rel="noreferrer">{recommendation.source_title} ↗</a></div>
-              <div className="card-actions">{isSearchPlan ? <span className="label-hint">This is not a person record. Verify a specific person from the source before saving or drafting outreach.</span> : <><button className="primary-button" onClick={() => void saveAndDraft(recommendation)} disabled={savingName !== null}>{savingName === recommendation.name ? 'Saving…' : 'Save person & prepare draft'}</button><span className="label-hint">You approve the person before CareerConnect stores them.</span></>}</div>
+              <div className="card-actions">{isSearchPlan ? <span className="label-hint">This is not a person record. Open a specific profile from the search, then use Capture as person. Search plans cannot create outreach.</span> : <><button className="primary-button" onClick={() => void saveAndDraft(recommendation)} disabled={savingName !== null}>{savingName === recommendation.name ? 'Saving…' : 'Save person & prepare draft'}</button><span className="label-hint">You approve the person before CareerConnect stores them.</span></>}</div>
             </article>
           })}</div>
         </section>}
