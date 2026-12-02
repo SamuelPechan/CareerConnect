@@ -183,6 +183,22 @@ def test_recommendation_service_uses_non_person_search_targets_when_empty(
     assert all(item["is_search_target"] is True for item in recommendations)
 
 
+def test_recommendation_service_falls_back_when_gemini_returns_invalid_json(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def invalid_response(**kwargs):  # noqa: ANN003
+        raise RuntimeError("Gemini returned an invalid structured result")
+
+    monkeypatch.setattr("app.services.recommendations.generate_json", invalid_response)
+    opportunity = JobOpportunity(title="Backend Intern", company_name="Example Labs")
+    settings = Settings(gemini_api_key="test-key", gemini_model="test-model")
+
+    recommendations = find_recommendations(opportunity, None, settings)
+
+    assert recommendations
+    assert all(item["is_search_target"] is True for item in recommendations)
+
+
 def test_recommendation_service_downgrades_broad_alumni_label_to_search_plan(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

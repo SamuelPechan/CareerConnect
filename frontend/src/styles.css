@@ -187,6 +187,7 @@ textarea { min-height: 90px; resize: vertical; }
 @media (max-width: 800px) { .page-heading, .dashboard-callout { align-items: stretch; flex-direction: column; } .applications-layout, .analytics-columns { grid-template-columns: 1fr; } .detail-panel { position: static; } .filter-bar { grid-template-columns: 1fr; } .criteria-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .discovery-link-card { align-items: stretch; flex-direction: column; } .discovery-link-actions { justify-content: flex-start; } }
 @media (max-width: 800px) { .next-action-card { align-items: stretch; flex-direction: column; } }
 @media (max-width: 500px) { .criteria-grid { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .manual-url-row { grid-template-columns: 1fr; } }
 
 /* Aurora theme: a brighter indigo workspace with warm coral accents. */
 :root {
@@ -277,6 +278,17 @@ fieldset { border-color: #e4e6f2; }
 .capture-guide { display: grid; gap: .45rem; border-left: 4px solid #665fe6; }
 .capture-guide h2 { margin: .2rem 0; color: #1f2742; }
 .capture-guide-copy { margin: 0; padding: .8rem .95rem; border-radius: 10px; color: #555d79; background: #f6f7fb; line-height: 1.55; }
+.capture-priority { color: #665fe6; font-size: .78rem; font-weight: 900; letter-spacing: .08em; }
+.manual-person-disclosure { margin-top: .65rem; border-top: 1px solid #e7e8f1; }
+.manual-person-disclosure summary { cursor: pointer; padding: .9rem 0 .2rem; color: #4d4a9c; font-weight: 900; }
+.manual-person-form { margin: .75rem 0 0; }
+.extension-download-card { display: grid; gap: .75rem; padding: 1rem; border: 1px solid #d9d7ff; border-radius: 12px; background: linear-gradient(135deg, #f4f3ff, #fff7f4); }
+.extension-download-card h3 { margin: 0; color: #1f2742; }
+.extension-download-card p { margin: .35rem 0 0; color: #555d79; line-height: 1.5; }
+.extension-download-link { width: fit-content; text-decoration: none; }
+.extension-steps { display: grid; gap: .35rem; margin: 0; padding-left: 1.25rem; color: #555d79; line-height: 1.5; }
+.manual-url-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .75rem; align-items: end; }
+.capture-result-callout { display: block; padding: .75rem .85rem; border-radius: 10px; color: #76551d; background: #fff1c9; line-height: 1.5; }
 .capture-kind-switch { display: inline-flex; gap: .35rem; width: fit-content; padding: .3rem; border-radius: 12px; background: #f0f1f6; }
 .capture-kind { border: 0; border-radius: 9px; padding: .65rem .85rem; color: #69728b; background: transparent; font-weight: 800; }
 .capture-kind.active { color: #fff; background: #665fe6; box-shadow: 0 5px 12px rgba(102, 95, 230, .2); }

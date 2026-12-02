@@ -241,7 +241,16 @@ def find_recommendations(
         # A grounded search is required for named people. If grounding is unavailable, return honest search plans
         # rather than allowing an ungrounded model to make a person look verified.
         message = str(exc).casefold()
-        if any(term in message for term in ("grounding", "quota", "could not be reached", "temporarily unavailable")):
+        if any(
+            term in message
+            for term in (
+                "grounding",
+                "quota",
+                "could not be reached",
+                "temporarily unavailable",
+                "invalid structured result",
+            )
+        ):
             return build_search_targets(opportunity, profile, excluded_names)
         raise
     recommendations = parsed.get("recommendations", [])
