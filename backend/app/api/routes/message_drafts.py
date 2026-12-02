@@ -1,3 +1,4 @@
+from urllib.parse import urlparse
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Query, status
@@ -24,6 +25,17 @@ def owned_opportunity(opportunity_id: UUID, user_id: UUID, db: DbSession) -> Job
     if opportunity is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Opportunity not found")
     return opportunity
+
+
+def is_unverified_search_plan(contact: Contact) -> bool:
+    name = contact.name.casefold()
+    if name.startswith("search plan:") or " alumni at " in name:
+        return True
+    if not contact.profile_url:
+        return False
+    parsed = urlparse(contact.profile_url)
+    hostname = (parsed.hostname or "").casefold()
+    return (hostname.endswith("google.com") or hostname.endswith("bing.com")) and "search" in parsed.path.casefold()
 
 
 def relationship_context(user: object, contact: Contact) -> str:
@@ -73,6 +85,11 @@ def generate_message_draft(
     payload: MessageDraftGenerate, user: CurrentUser, db: DbSession
 ) -> MessageDraft:
     contact = owned_contact(payload.contact_id, user.id, db)
+    if is_unverified_search_plan(contact):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="This saved record is a search plan, not a verified person. Capture a specific public profile before drafting outreach.",
+        )
     opportunity = None
     opportunity_id = payload.opportunity_id or contact.opportunity_id
     if opportunity_id:

@@ -196,6 +196,19 @@ export type ContactCreate = {
   opportunity_id?: string
 }
 
+export const isUnverifiedSearchPlan = (contact: Pick<Contact, 'name' | 'profile_url'> | null | undefined) => {
+  if (!contact) return false
+  const name = contact.name.toLowerCase()
+  if (name.startsWith('search plan:') || name.includes(' alumni at ')) return true
+  if (!contact.profile_url) return false
+  try {
+    const parsed = new URL(contact.profile_url)
+    return (parsed.hostname.includes('google.') || parsed.hostname.includes('bing.')) && parsed.pathname.includes('search')
+  } catch {
+    return false
+  }
+}
+
 export type DashboardSummary = {
   total_saved_opportunities: number
   total_applications: number

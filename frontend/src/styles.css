@@ -261,9 +261,12 @@ fieldset { border-color: #e4e6f2; }
 .outreach-item-heading h3 { margin: .35rem 0 .15rem; color: #1f2742; font-size: 1.12rem; }
 .outreach-recipient { margin: 0; color: #555d79; font-weight: 700; }
 .outreach-preview { max-width: 720px; margin: .7rem 0; color: #667085; line-height: 1.5; }
+.outreach-item-unverified { border-color: #f0d8a4; background: #fffaf0; }
+.outreach-warning { max-width: 720px; margin: .7rem 0; padding: .7rem .85rem; border-radius: 10px; color: #76551d; background: #fff1c9; line-height: 1.5; }
 .outreach-status { display: inline-flex; padding: .3rem .55rem; border-radius: 999px; color: #69728b; background: #f0f1f6; font-size: .75rem; font-weight: 800; text-transform: capitalize; white-space: nowrap; }
 .outreach-status-copied, .outreach-status-approved { color: #3b45a7; background: #e8e9ff; }
 .outreach-status-sent { color: #3f6b59; background: #e9f8f1; }
+.outreach-status-unverified { color: #76551d; background: #fff1c9; }
 .outreach-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: .6rem; max-width: 260px; }
 .outreach-link { text-decoration: none; }
 .outreach-empty { padding-bottom: .75rem; }

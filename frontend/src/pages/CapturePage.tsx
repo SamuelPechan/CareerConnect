@@ -64,6 +64,7 @@ export default function CapturePage({ onNavigate }: CapturePageProps) {
     name: inferredName,
     job_title: '',
     company_name: inferredCompany,
+    school: '',
     relationship_reason: 'Captured from a public page; verify this relationship before outreach.',
     source_platform: seed.platform,
     profile_url: seed.url,
@@ -94,6 +95,7 @@ export default function CapturePage({ onNavigate }: CapturePageProps) {
           name: contact.name.trim(),
           job_title: contact.job_title?.trim() || undefined,
           company_name: contact.company_name.trim(),
+          school: contact.school?.trim() || undefined,
           profile_url: contact.profile_url?.trim() || undefined,
           notes: contact.notes?.trim() || undefined,
         })
@@ -134,7 +136,7 @@ export default function CapturePage({ onNavigate }: CapturePageProps) {
               <label>Description <span className="label-hint">optional</span><textarea value={job.description || ''} onChange={(event) => setJob({ ...job, description: event.target.value })} /></label>
               <button className="primary-button" type="submit" disabled={isSaving}>{isSaving ? 'Saving job…' : 'Save job to CareerConnect'}</button>
             </> : <>
-              <div className="form-grid"><label>Name<input required value={contact.name} onChange={(event) => setContact({ ...contact, name: event.target.value })} /></label><label>Role <span className="label-hint">optional</span><input value={contact.job_title || ''} onChange={(event) => setContact({ ...contact, job_title: event.target.value })} /></label><label>Company<input required value={contact.company_name} onChange={(event) => setContact({ ...contact, company_name: event.target.value })} /></label><label>Source platform<input value={contact.source_platform} onChange={(event) => setContact({ ...contact, source_platform: event.target.value })} /></label></div>
+              <div className="form-grid"><label>Name<input required value={contact.name} onChange={(event) => setContact({ ...contact, name: event.target.value })} /></label><label>Role <span className="label-hint">optional</span><input value={contact.job_title || ''} onChange={(event) => setContact({ ...contact, job_title: event.target.value })} /></label><label>Company<input required value={contact.company_name} onChange={(event) => setContact({ ...contact, company_name: event.target.value })} /></label><label>School <span className="label-hint">optional</span><input value={contact.school || ''} onChange={(event) => setContact({ ...contact, school: event.target.value })} placeholder="e.g. Cal Poly Pomona" /></label><label>Source platform<input value={contact.source_platform} onChange={(event) => setContact({ ...contact, source_platform: event.target.value })} /></label></div>
               <label>Public profile URL <span className="label-hint">optional</span><input type="url" value={contact.profile_url || ''} onChange={(event) => setContact({ ...contact, profile_url: event.target.value })} /></label>
               <label>Why is this person relevant?<textarea required value={contact.relationship_reason} onChange={(event) => setContact({ ...contact, relationship_reason: event.target.value })} /></label>
               <label>Review notes <span className="label-hint">optional</span><textarea value={contact.notes || ''} onChange={(event) => setContact({ ...contact, notes: event.target.value })} /></label>

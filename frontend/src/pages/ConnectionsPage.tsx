@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 
 import { useAuth } from '../auth/AuthContext'
-import { api, type Contact, type LinkedInStatus, type MessageDraft } from '../lib/api'
+import { api, isUnverifiedSearchPlan, type Contact, type LinkedInStatus, type MessageDraft } from '../lib/api'
 
 type ConnectionsPageProps = { onNavigate: (path: string) => void }
 
@@ -231,20 +231,17 @@ export default function ConnectionsPage({ onNavigate }: ConnectionsPageProps) {
                 const company = contact?.company_name || contextText(draft, 'company_name') || 'Company not listed'
                 const role = contact?.job_title || contextText(draft, 'job_title') || 'Role not listed'
                 const isDraftWorking = workingDraftId === draft.id
+                const isUnverified = isUnverifiedSearchPlan(contact)
                 return (
-                  <article className="outreach-item" key={draft.id}>
+                  <article className={isUnverified ? 'outreach-item outreach-item-unverified' : 'outreach-item'} key={draft.id}>
                     <div className="outreach-item-copy">
-                      <div className="outreach-item-heading"><div><span className="eyebrow">{messageTypeLabel(draft.message_type)}</span><h3>{name}</h3></div><span className={`outreach-status outreach-status-${draft.status}`}>{draft.status}</span></div>
+                      <div className="outreach-item-heading"><div><span className="eyebrow">{messageTypeLabel(draft.message_type)}</span><h3>{name}</h3></div><span className={`outreach-status outreach-status-${isUnverified ? 'unverified' : draft.status}`}>{isUnverified ? 'Needs verification' : draft.status}</span></div>
                       <p className="outreach-recipient">{role} · {company}</p>
-                      <p className="outreach-preview">{draft.body.replace(/\s+/g, ' ').slice(0, 180)}{draft.body.length > 180 ? '…' : ''}</p>
+                      {isUnverified ? <p className="outreach-warning"><strong>Not a person record:</strong> this older saved item came from a broad public search. Archive it and capture a specific profile before preparing outreach.</p> : <p className="outreach-preview">{draft.body.replace(/\s+/g, ' ').slice(0, 180)}{draft.body.length > 180 ? '…' : ''}</p>}
                       <small className="label-hint">Updated {formatDate(draft.updated_at)}</small>
                     </div>
                     <div className="outreach-actions">
-                      <button className="primary-button" onClick={() => onNavigate(`/message-drafts/${draft.contact_id}`)}>Review draft</button>
-                      {contact?.profile_url && <button className="primary-button" onClick={() => void handoffDraft(draft)} disabled={isDraftWorking}>{isDraftWorking ? 'Working…' : 'Copy & open'}</button>}
-                      {contact?.profile_url && <a className="secondary-button outreach-link" href={contact.profile_url} target="_blank" rel="noreferrer">{externalLinkLabel(contact.profile_url)}</a>}
-                      <button className="secondary-button" onClick={() => void copyDraft(draft)} disabled={isDraftWorking}>{isDraftWorking ? 'Working…' : 'Copy message'}</button>
-                      {draft.status !== 'sent' && <button className="text-button" onClick={() => void updateDraftStatus(draft, 'sent', 'Marked as sent. Add an interaction or follow-up when you hear back.')} disabled={isDraftWorking}>Mark as sent</button>}
+                      {isUnverified ? <><a className="secondary-button outreach-link" href={contact?.profile_url || '#'} target="_blank" rel="noreferrer">{contact?.profile_url ? externalLinkLabel(contact.profile_url) : 'Review source'}</a><button className="text-button danger-button" onClick={() => void updateDraftStatus(draft, 'archived', 'Unverified search-plan draft archived.')}>Archive</button></> : <><button className="primary-button" onClick={() => onNavigate(`/message-drafts/${draft.contact_id}`)}>Review draft</button>{contact?.profile_url && <button className="primary-button" onClick={() => void handoffDraft(draft)} disabled={isDraftWorking}>{isDraftWorking ? 'Working…' : 'Copy & open'}</button>}{contact?.profile_url && <a className="secondary-button outreach-link" href={contact.profile_url} target="_blank" rel="noreferrer">{externalLinkLabel(contact.profile_url)}</a>}<button className="secondary-button" onClick={() => void copyDraft(draft)} disabled={isDraftWorking}>{isDraftWorking ? 'Working…' : 'Copy message'}</button>{draft.status !== 'sent' && <button className="text-button" onClick={() => void updateDraftStatus(draft, 'sent', 'Marked as sent. Add an interaction or follow-up when you hear back.')} disabled={isDraftWorking}>Mark as sent</button>}</>}
                     </div>
                   </article>
                 )
