@@ -244,4 +244,25 @@ fieldset { border-color: #e4e6f2; }
 .integration-details dd { margin: 0; color: #313a58; font-weight: 750; text-align: right; }
 .integration-safety { display: grid; gap: .6rem; }
 .integration-safety h2 { margin: 0; }
+.outreach-summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.outreach-metric { display: grid; gap: .35rem; min-height: 130px; }
+.outreach-metric span { color: #788198; font-size: .85rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }
+.outreach-metric strong { color: #1f2742; font-size: 1.45rem; }
+.outreach-metric small { color: #788198; line-height: 1.45; }
+.outreach-queue { display: grid; gap: .65rem; }
+.outreach-queue h2 { margin: 0; color: #1f2742; }
+.outreach-list { display: grid; gap: .8rem; margin-top: .65rem; }
+.outreach-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1.25rem; align-items: center; padding: 1rem; border: 1px solid #e4e6f2; border-radius: 14px; background: #fbfbfe; }
+.outreach-item-copy { min-width: 0; }
+.outreach-item-heading { display: flex; justify-content: space-between; align-items: start; gap: 1rem; }
+.outreach-item-heading h3 { margin: .35rem 0 .15rem; color: #1f2742; font-size: 1.12rem; }
+.outreach-recipient { margin: 0; color: #555d79; font-weight: 700; }
+.outreach-preview { max-width: 720px; margin: .7rem 0; color: #667085; line-height: 1.5; }
+.outreach-status { display: inline-flex; padding: .3rem .55rem; border-radius: 999px; color: #69728b; background: #f0f1f6; font-size: .75rem; font-weight: 800; text-transform: capitalize; white-space: nowrap; }
+.outreach-status-copied, .outreach-status-approved { color: #3b45a7; background: #e8e9ff; }
+.outreach-status-sent { color: #3f6b59; background: #e9f8f1; }
+.outreach-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: .6rem; max-width: 260px; }
+.outreach-link { text-decoration: none; }
+.outreach-empty { padding-bottom: .75rem; }
 @media (max-width: 1000px) { .integration-grid { grid-template-columns: 1fr; } .integration-card { min-height: auto; } }
+@media (max-width: 850px) { .outreach-summary-grid { grid-template-columns: 1fr; } .outreach-item { grid-template-columns: 1fr; } .outreach-actions { justify-content: flex-start; max-width: none; } }
