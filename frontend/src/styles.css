@@ -282,6 +282,7 @@ fieldset { border-color: #e4e6f2; }
 .manual-person-disclosure { margin-top: .65rem; border-top: 1px solid #e7e8f1; }
 .manual-person-disclosure summary { cursor: pointer; padding: .9rem 0 .2rem; color: #4d4a9c; font-weight: 900; }
 .manual-person-form { margin: .75rem 0 0; }
+.capture-download-inline { margin: 0; }
 .extension-download-card { display: grid; gap: .75rem; padding: 1rem; border: 1px solid #d9d7ff; border-radius: 12px; background: linear-gradient(135deg, #f4f3ff, #fff7f4); }
 .extension-download-card h3 { margin: 0; color: #1f2742; }
 .extension-download-card p { margin: .35rem 0 0; color: #555d79; line-height: 1.5; }
