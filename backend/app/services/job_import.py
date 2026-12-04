@@ -355,6 +355,7 @@ def import_job_from_url(job_url: str) -> ImportedJob:
 
 
 def import_job_with_ai(job_url: str, settings: Settings) -> ImportedJob:
+    job_url = validate_public_url(job_url)
     response_schema = {
         "type": "object",
         "additionalProperties": False,

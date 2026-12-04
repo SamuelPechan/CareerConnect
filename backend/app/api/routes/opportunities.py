@@ -22,7 +22,7 @@ from app.schemas.opportunity import (
     SortField,
     SortOrder,
 )
-from app.services.job_import import import_job_from_url, import_job_with_ai
+from app.services.job_import import import_job_from_url, import_job_with_ai, validate_public_url
 
 router = APIRouter(tags=["opportunities and applications"])
 
@@ -54,7 +54,11 @@ def import_opportunity_preview(
     payload: OpportunityImportRequest, user: CurrentUser  # noqa: ARG001
 ) -> OpportunityImportPreview:
     try:
-        imported = import_job_from_url(str(payload.job_url))
+        job_url = validate_public_url(str(payload.job_url))
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)) from exc
+    try:
+        imported = import_job_from_url(job_url)
     except ValueError as exc:
         settings = get_settings()
         if not settings.gemini_api_key:
@@ -66,7 +70,7 @@ def import_opportunity_preview(
                 ),
             ) from exc
         try:
-            imported = import_job_with_ai(str(payload.job_url), settings)
+            imported = import_job_with_ai(job_url, settings)
         except RuntimeError as ai_exc:
             raise HTTPException(
                 status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,

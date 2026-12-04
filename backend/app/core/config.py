@@ -24,13 +24,20 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def validate_production_secrets(self) -> "Settings":
-        if self.app_env == "production" and self.jwt_secret_key == "development-only-secret":
-            raise ValueError("JWT_SECRET_KEY must be changed before running in production")
+        if self.is_production:
+            if self.jwt_secret_key == "development-only-secret" or len(self.jwt_secret_key) < 32:
+                raise ValueError("JWT_SECRET_KEY must be a long random value in production")
+            if not self.allowed_frontend_origins or "*" in self.allowed_frontend_origins:
+                raise ValueError("FRONTEND_ORIGINS must list explicit frontend URLs in production")
         if self.database_url.startswith("postgres://"):
             self.database_url = "postgresql+psycopg://" + self.database_url.removeprefix("postgres://")
         elif self.database_url.startswith("postgresql://"):
             self.database_url = "postgresql+psycopg://" + self.database_url.removeprefix("postgresql://")
         return self
+
+    @property
+    def is_production(self) -> bool:
+        return self.app_env.strip().casefold() == "production"
 
     @property
     def allowed_frontend_origins(self) -> list[str]:

@@ -115,6 +115,13 @@ def test_job_import_rejects_local_urls() -> None:
         job_import.validate_public_url("http://127.0.0.1/job")
 
 
+def test_ai_job_import_does_not_bypass_public_url_validation() -> None:
+    settings = Settings(gemini_api_key="test-key", gemini_model="test-model")
+
+    with pytest.raises(ValueError, match="Private or local"):
+        job_import.import_job_with_ai("http://127.0.0.1/job", settings)
+
+
 def test_job_import_uses_public_page_metadata_without_json_ld(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(job_import, "_public_host", lambda hostname: True)
 

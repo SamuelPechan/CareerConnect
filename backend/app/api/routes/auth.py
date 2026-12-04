@@ -89,7 +89,7 @@ def request_password_reset(payload: PasswordResetRequest, db: DbSession) -> Pass
     response = PasswordResetRequestResponse(
         message="If an account exists for that email, password reset instructions have been created."
     )
-    if settings.app_env != "production":
+    if not settings.is_production:
         response.reset_token = reset_token
     return response
 
