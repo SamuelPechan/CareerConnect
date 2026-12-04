@@ -379,6 +379,8 @@ export const api = {
     request<MessageDraft>('/message-drafts/generate', { method: 'POST', body: JSON.stringify(draft) }, token),
   listMessageDrafts: (token: string, params: URLSearchParams = new URLSearchParams()) =>
     request<MessageDraft[]>(`/message-drafts?${params.toString()}`, {}, token),
+  getMessageDraft: (token: string, id: string) =>
+    request<MessageDraft>(`/message-drafts/${id}`, {}, token),
   deleteMessageDraft: (token: string, id: string) =>
     request<void>(`/message-drafts/${id}`, { method: 'DELETE' }, token),
   updateMessageDraft: (token: string, id: string, draft: { subject?: string; body?: string; status?: string }) =>

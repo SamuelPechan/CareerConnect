@@ -3,9 +3,9 @@ import { useEffect, useState } from 'react'
 import { useAuth } from '../auth/AuthContext'
 import { api, isPlaceholderRelationshipReason, isUnverifiedSearchPlan, type Application, type Contact, type MessageDraft } from '../lib/api'
 
-type MessageDraftPageProps = { contactId: string; onNavigate: (path: string) => void }
+type MessageDraftPageProps = { contactId: string; draftId?: string; onNavigate: (path: string) => void }
 
-export default function MessageDraftPage({ contactId, onNavigate }: MessageDraftPageProps) {
+export default function MessageDraftPage({ contactId, draftId, onNavigate }: MessageDraftPageProps) {
   const { token } = useAuth()
   const [contact, setContact] = useState<Contact | null>(null)
   const [applications, setApplications] = useState<Application[]>([])
@@ -19,12 +19,17 @@ export default function MessageDraftPage({ contactId, onNavigate }: MessageDraft
 
   useEffect(() => {
     if (!token) return
-    Promise.all([api.getContact(token, contactId), api.listApplications(token)]).then(([nextContact, nextApplications]) => {
+    Promise.all([
+      api.getContact(token, contactId),
+      api.listApplications(token),
+      draftId ? api.getMessageDraft(token, draftId) : Promise.resolve(null),
+    ]).then(([nextContact, nextApplications, nextDraft]) => {
       setContact(nextContact)
       setApplications(nextApplications)
+      setDraft(nextDraft)
       setOpportunityId(nextContact.opportunity_id || '')
     }).catch((caught: unknown) => setError(caught instanceof Error ? caught.message : 'Unable to load message context.')).finally(() => setIsLoading(false))
-  }, [token, contactId])
+  }, [token, contactId, draftId])
 
   const generateDraft = async () => {
     if (!token || isUnverifiedSearchPlan(contact)) return

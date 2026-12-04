@@ -40,7 +40,7 @@ function AppContent() {
   }
   if (path === '/networking') return <NetworkingPage onNavigate={navigate} />
   if (path.startsWith('/message-drafts/')) {
-    return <MessageDraftPage contactId={path.split('/')[2]} onNavigate={navigate} />
+    return <MessageDraftPage contactId={path.split('/')[2]} draftId={new URLSearchParams(window.location.search).get('draft') || undefined} onNavigate={navigate} />
   }
   if (path === '/capture') return <CapturePage onNavigate={navigate} />
   if (path === '/connections') return <ConnectionsPage onNavigate={navigate} />
