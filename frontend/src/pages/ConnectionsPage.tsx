@@ -235,7 +235,7 @@ export default function ConnectionsPage({ onNavigate }: ConnectionsPageProps) {
           {pendingDrafts.length === 0 ? (
             <div className="empty-state outreach-empty">
               <h3>No drafts waiting</h3>
-              <p className="muted">Save a verified person from recommendations, or search for a public profile and use CareerConnect Capture → Capture as person. Then create a draft to see it here.</p>
+              <p className="muted">Save a verified person from recommendations or add them manually from a job’s research page. The optional Capture shortcut can help fill in a public profile, but it is not required.</p>
               <button className="secondary-button" onClick={() => onNavigate('/networking')}>Go to contacts</button>
             </div>
           ) : (
