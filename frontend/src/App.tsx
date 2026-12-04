@@ -25,7 +25,7 @@ function AppContent() {
 
   const navigate = (nextPath: string) => {
     window.history.pushState({}, '', nextPath)
-    setPath(nextPath)
+    setPath(window.location.pathname)
   }
 
   if (isLoading) return <main className="shell"><p>Loading your workspace…</p></main>
