@@ -209,6 +209,17 @@ export const isUnverifiedSearchPlan = (contact: Pick<Contact, 'name' | 'profile_
   }
 }
 
+export const isPlaceholderRelationshipReason = (value: string | null | undefined) => {
+  const normalized = (value || '').trim().toLowerCase()
+  if (!normalized) return true
+  return [
+    'captured from a public page',
+    'verify this relationship',
+    'review before outreach',
+    'verified public profile',
+  ].some((phrase) => normalized.includes(phrase))
+}
+
 export type DashboardSummary = {
   total_saved_opportunities: number
   total_applications: number

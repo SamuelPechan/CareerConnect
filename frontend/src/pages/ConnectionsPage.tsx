@@ -265,7 +265,10 @@ export default function ConnectionsPage({ onNavigate }: ConnectionsPageProps) {
           )}
         </section>
 
-        <section className="integration-grid">
+        <details className="integration-disclosure">
+          <summary>Optional platform connections</summary>
+          <p className="muted">The main CareerConnect workflow works without account connections. Expand this section only if you want to review optional LinkedIn status or manual handoff guidance for other platforms.</p>
+          <section className="integration-grid">
           <article className="panel integration-card">
             <div className="integration-card-heading"><div><p className="eyebrow">Professional network</p><h2>LinkedIn</h2></div><span className={`integration-status ${status?.connected ? 'connected' : ''}`}>{status?.connected ? 'Connected' : 'Not connected'}</span></div>
             <p className="muted">CareerConnect can keep your authorized account status here and prepare reviewed drafts. Connection syncing appears only if LinkedIn grants the restricted first-degree permission.</p>
@@ -288,7 +291,8 @@ export default function ConnectionsPage({ onNavigate }: ConnectionsPageProps) {
             <p className="muted">Prepare a message here, then open Handshake and send it yourself. Handshake account access is kept separate unless an approved university partnership exists.</p>
             <button className="secondary-button" onClick={() => onNavigate('/networking')}>Open contacts</button>
           </article>
-        </section>
+          </section>
+        </details>
 
         <section className="panel integration-safety">
           <p className="eyebrow">Safe outreach workflow</p>

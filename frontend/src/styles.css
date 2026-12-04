@@ -253,6 +253,9 @@ fieldset { border-color: #e4e6f2; }
 .cache-note { margin: 0; padding: .85rem 1rem; border: 1px solid #dad8ff; border-radius: 12px; color: #4d4a9c; background: #f3f2ff; line-height: 1.5; }
 .connections-page { display: grid; gap: 1.25rem; }
 .integration-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.integration-disclosure { display: grid; gap: 1rem; }
+.integration-disclosure summary { width: fit-content; cursor: pointer; color: #554fd0; font-weight: 900; }
+.integration-disclosure > .muted { margin: 0; }
 .integration-card { display: grid; align-content: start; gap: 1rem; min-height: 300px; }
 .integration-card-heading { display: flex; justify-content: space-between; align-items: start; gap: 1rem; }
 .integration-card-heading h2 { margin: .5rem 0 0; }

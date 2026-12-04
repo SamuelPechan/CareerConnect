@@ -1,6 +1,6 @@
 # CareerConnect Capture extension
 
-This is a small Manifest V3 extension for the assignment demo. It captures only basic metadata from the page the user is actively viewing, then opens CareerConnect's confirmation screen.
+This is the CareerConnect Capture 1.0.0 Manifest V3 extension. It captures only basic metadata from the page the user is actively viewing, then opens CareerConnect's confirmation screen.
 
 ## Install locally
 
